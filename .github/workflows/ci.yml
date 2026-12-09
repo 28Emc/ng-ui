@@ -66,5 +66,5 @@ jobs:
         env:
           CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
 
-      - name: Run tests with coverage (>=95% enforced)
+      - name: Run tests with coverage
         run: pnpm test:coverage

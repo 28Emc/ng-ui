@@ -8,10 +8,7 @@ import type { PopoverPlacement, PopoverAlign } from './popover.component';
   standalone: true,
   imports: [PopoverComponent],
   template: `
-    <ui-popover
-      [label]="label()"
-      [placement]="placement()"
-      [align]="align()"
+    <ui-popover [label]="label()" [placement]="placement()" [align]="align()"
       >Contenido del popover</ui-popover
     >
   `,

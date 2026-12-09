@@ -233,7 +233,9 @@ describe('ContextMenuComponent', () => {
 
   it('ignores a second contextmenu while the panel is already open', () => {
     open();
-    trigger().dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));
+    trigger().dispatchEvent(
+      new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }),
+    );
     fixture.detectChanges();
 
     expect(document.querySelectorAll('[data-ctx-panel]').length).toBe(1);
@@ -241,7 +243,9 @@ describe('ContextMenuComponent', () => {
 
   it('closes the panel on right click outside when already open', () => {
     open();
-    document.body.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 100, clientY: 100 }));
+    document.body.dispatchEvent(
+      new MouseEvent('contextmenu', { bubbles: true, clientX: 100, clientY: 100 }),
+    );
     fixture.detectChanges();
 
     expect(panel()).toBeNull();
@@ -252,11 +256,15 @@ describe('ContextMenuComponent', () => {
     fixture.detectChanges();
 
     // Close with right click outside
-    document.body.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 300, clientY: 400 }));
+    document.body.dispatchEvent(
+      new MouseEvent('contextmenu', { bubbles: true, clientX: 300, clientY: 400 }),
+    );
     fixture.detectChanges();
 
     // Now open again with right click
-    trigger().dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 300, clientY: 400 }));
+    trigger().dispatchEvent(
+      new MouseEvent('contextmenu', { bubbles: true, clientX: 300, clientY: 400 }),
+    );
     fixture.detectChanges();
 
     expect(panel()).not.toBeNull();
@@ -283,9 +291,9 @@ describe('ContextMenuComponent', () => {
 
   it('closes through the document listener for outside targets', () => {
     open();
-    (
-      ctx as unknown as { onDocumentClick(event: MouseEvent): void }
-    ).onDocumentClick(new MouseEvent('click'));
+    (ctx as unknown as { onDocumentClick(event: MouseEvent): void }).onDocumentClick(
+      new MouseEvent('click'),
+    );
     fixture.detectChanges();
 
     expect(panel()).toBeNull();

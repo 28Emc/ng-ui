@@ -155,9 +155,7 @@ export class SelectComponent implements ControlValueAccessor, AfterViewInit {
   protected readonly resolvedOptions = computed<NormalizedSelectOption[]>(() => {
     const explicit = this.options();
     if (explicit.length > 0) {
-      return explicit.map((opt) =>
-        typeof opt === 'string' ? { label: opt, value: opt } : opt,
-      );
+      return explicit.map((opt) => (typeof opt === 'string' ? { label: opt, value: opt } : opt));
     }
     return this.projectedOptions();
   });
@@ -323,7 +321,12 @@ export class SelectComponent implements ControlValueAccessor, AfterViewInit {
     const opts = this.resolvedOptions();
     if (opts.length === 0) return;
     const current = this.activeIndex();
-    const next = current < 0 ? (delta > 0 ? 0 : opts.length - 1) : (current + delta + opts.length) % opts.length;
+    const next =
+      current < 0
+        ? delta > 0
+          ? 0
+          : opts.length - 1
+        : (current + delta + opts.length) % opts.length;
     this.activeIndex.set(next);
   }
 

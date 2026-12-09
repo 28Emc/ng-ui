@@ -430,9 +430,7 @@ describe('MultiSelectComponent', () => {
   it('supports string options and default CVA callbacks', () => {
     const noCva = TestBed.createComponent(MultiSelectHostNoCva);
     noCva.detectChanges();
-    const search = noCva.nativeElement.querySelector(
-      'input[role="combobox"]',
-    ) as HTMLInputElement;
+    const search = noCva.nativeElement.querySelector('input[role="combobox"]') as HTMLInputElement;
     search.dispatchEvent(new Event('focus'));
     noCva.detectChanges();
     const opts = Array.from(

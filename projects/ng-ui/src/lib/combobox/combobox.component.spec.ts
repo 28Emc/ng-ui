@@ -160,7 +160,9 @@ describe('ComboboxComponent', () => {
   });
 
   it('closes on click outside via pointerdown and supports toggle button', () => {
-    const toggleBtn = fixture.nativeElement.querySelector('button[aria-label]') as HTMLButtonElement;
+    const toggleBtn = fixture.nativeElement.querySelector(
+      'button[aria-label]',
+    ) as HTMLButtonElement;
     toggleBtn.click();
     fixture.detectChanges();
     expect((comp() as any).isOpen()).toBe(true);

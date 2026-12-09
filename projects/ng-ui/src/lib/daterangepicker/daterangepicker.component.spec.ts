@@ -54,7 +54,9 @@ describe('DateRangePickerComponent', () => {
   });
 
   function startInput(): HTMLInputElement {
-    return fixture.nativeElement.querySelector('input[data-range-input="start"]') as HTMLInputElement;
+    return fixture.nativeElement.querySelector(
+      'input[data-range-input="start"]',
+    ) as HTMLInputElement;
   }
 
   function endInput(): HTMLInputElement {
@@ -274,7 +276,9 @@ describe('DateRangePickerComponent', () => {
     comp().writeValue(['2026-08-10', '2026-09-20']);
     fixture.detectChanges();
 
-    const toggleBtn = fixture.nativeElement.querySelector('button[aria-label]') as HTMLButtonElement;
+    const toggleBtn = fixture.nativeElement.querySelector(
+      'button[aria-label]',
+    ) as HTMLButtonElement;
     toggleBtn.click();
     fixture.detectChanges();
     expect((comp() as any).isOpen()).toBe(true);

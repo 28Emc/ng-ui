@@ -79,7 +79,9 @@ describe('TableComponent', () => {
   let host: TableHost;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [TableHost, TableAltHost] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [TableHost, TableAltHost],
+    }).compileComponents();
     fixture = TestBed.createComponent(TableHost);
     host = fixture.componentInstance;
     fixture.detectChanges();
@@ -272,9 +274,7 @@ describe('TableComponent', () => {
     const { aFixture, alt } = createAlt();
     alt.showPagination.set(false);
     aFixture.detectChanges();
-    expect(
-      aFixture.nativeElement.querySelector('[aria-label="Página siguiente"]'),
-    ).toBeNull();
+    expect(aFixture.nativeElement.querySelector('[aria-label="Página siguiente"]')).toBeNull();
   });
 
   it('windows the page numbers around a high current page', () => {
@@ -285,9 +285,7 @@ describe('TableComponent', () => {
     const pageButtons = Array.from(
       aFixture.nativeElement.querySelectorAll('ui-button[aria-current], ui-button'),
     )
-      .filter((b) =>
-        /^\d+$/.test((b as HTMLElement).textContent?.trim() ?? ''),
-      )
+      .filter((b) => /^\d+$/.test((b as HTMLElement).textContent?.trim() ?? ''))
       .map((b) => (b as HTMLElement).textContent?.trim());
     expect(pageButtons).toEqual(['8', '9', '10', '11', '12']);
   });
@@ -321,8 +319,9 @@ describe('TableComponent', () => {
     aFixture.detectChanges();
     expect(alt.page()).toBe(2);
     expect(
-      (aFixture.nativeElement.querySelector('ui-button[aria-current="page"]') as HTMLElement)
-        .textContent?.trim(),
+      (
+        aFixture.nativeElement.querySelector('ui-button[aria-current="page"]') as HTMLElement
+      ).textContent?.trim(),
     ).toBe('2');
   });
 });

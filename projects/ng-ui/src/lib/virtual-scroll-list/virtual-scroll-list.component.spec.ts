@@ -69,12 +69,7 @@ class VsTemplateHost {
   standalone: true,
   imports: [VirtualScrollListComponent],
   template: `
-    <ui-virtual-scroll-list
-      [items]="items"
-      [height]="-10"
-      [itemHeight]="0"
-      [buffer]="-3"
-    />
+    <ui-virtual-scroll-list [items]="items" [height]="-10" [itemHeight]="0" [buffer]="-3" />
   `,
 })
 class VsInvalidHost {
@@ -86,7 +81,9 @@ describe('VirtualScrollListComponent', () => {
   let host: VsHost;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [VsHost, VsTemplateHost, VsInvalidHost] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [VsHost, VsTemplateHost, VsInvalidHost],
+    }).compileComponents();
     fixture = TestBed.createComponent(VsHost);
     host = fixture.componentInstance;
     fixture.detectChanges();

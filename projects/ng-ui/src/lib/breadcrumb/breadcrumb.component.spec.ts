@@ -332,10 +332,10 @@ describe('BreadcrumbComponent', () => {
     fixture.detectChanges();
     const component = fixture.debugElement.query(By.directive(BreadcrumbComponent))
       .componentInstance as unknown as {
-        closing: boolean;
-        closeOverflow(): void;
-        overflowOpen(): boolean;
-      };
+      closing: boolean;
+      closeOverflow(): void;
+      overflowOpen(): boolean;
+    };
     component.closing = true;
     component.closeOverflow();
     component.closing = false;

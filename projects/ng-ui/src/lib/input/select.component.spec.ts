@@ -316,8 +316,7 @@ describe('SelectComponent', () => {
     fixture.detectChanges();
     trigger.click();
     fixture.detectChanges();
-    const comp = fixture.debugElement.query(By.directive(SelectComponent))
-      .componentInstance as any;
+    const comp = fixture.debugElement.query(By.directive(SelectComponent)).componentInstance as any;
 
     comp.activeIndex.set(-1);
     trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
@@ -350,8 +349,7 @@ describe('SelectComponent', () => {
   it('ignores interactions while disabled', () => {
     host.disabled.set(true);
     fixture.detectChanges();
-    const comp = fixture.debugElement.query(By.directive(SelectComponent))
-      .componentInstance as any;
+    const comp = fixture.debugElement.query(By.directive(SelectComponent)).componentInstance as any;
     comp.setDisabledState(true);
     comp.toggle();
     comp.open();
@@ -385,8 +383,7 @@ describe('SelectComponent', () => {
     fixture.detectChanges();
     trigger.click();
     fixture.detectChanges();
-    const comp = fixture.debugElement.query(By.directive(SelectComponent))
-      .componentInstance as any;
+    const comp = fixture.debugElement.query(By.directive(SelectComponent)).componentInstance as any;
 
     comp.overlayRef?.detach();
     fixture.detectChanges();
@@ -400,8 +397,7 @@ describe('SelectComponent', () => {
     fixture.detectChanges();
     trigger.click();
     fixture.detectChanges();
-    const comp = fixture.debugElement.query(By.directive(SelectComponent))
-      .componentInstance as any;
+    const comp = fixture.debugElement.query(By.directive(SelectComponent)).componentInstance as any;
 
     comp.closing = true;
     comp.close();

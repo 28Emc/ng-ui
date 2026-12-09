@@ -375,7 +375,8 @@ export class DateRangePickerComponent implements ControlValueAccessor {
   protected readonly hoverCell = signal<Date | null>(null);
 
   private readonly localeService = inject(LocaleService);
-  private readonly triggerContainer = viewChild.required<ElementRef<HTMLElement>>('triggerContainer');
+  private readonly triggerContainer =
+    viewChild.required<ElementRef<HTMLElement>>('triggerContainer');
   private readonly startInputEl = viewChild.required<ElementRef<HTMLInputElement>>('startInputEl');
   private readonly endInputEl = viewChild.required<ElementRef<HTMLInputElement>>('endInputEl');
   private readonly panelTemplate = viewChild.required<TemplateRef<unknown>>('panel');

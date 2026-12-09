@@ -8,7 +8,13 @@ import { UiIconComponent } from './ui-icon.component';
   standalone: true,
   imports: [UiIconComponent],
   template: `
-    <ui-icon [name]="name()" [icon]="icon()" [size]="size()" [strokeWidth]="strokeWidth()" [title]="title()" />
+    <ui-icon
+      [name]="name()"
+      [icon]="icon()"
+      [size]="size()"
+      [strokeWidth]="strokeWidth()"
+      [title]="title()"
+    />
   `,
 })
 class IconHost {

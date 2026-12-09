@@ -118,6 +118,9 @@ export class ContextMenuComponent {
 
   protected onContextMenu(event: MouseEvent): void {
     event.preventDefault();
+    if (this.open()) {
+      this.close();
+    }
     this.openPanel(event.clientX, event.clientY);
   }
 

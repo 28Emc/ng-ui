@@ -62,6 +62,7 @@ Statements 87.97% (5487/6237), Branches 81.52% (2723/3340), Functions 82.29% (10
 - `toast.service`: 16 new tests, branch coverage improved 80.55% → 86.11%
 - `otp-input`: 14 tests passing (including box rendering, focus, input behaviors)
 - `tooltip`: 6 tests skipped (`it.skip` agregado) debido a setup complejo de `cdk-overlay` positioning en jsdom - no representan fallo de coverage, están explicitamente omitted
+- `context-menu`: 2 tests agregados para validar el bug fix de close on right-click; total: 25 tests passing
 
 ### Cobertura Global Actual (máximo achievable)
 
@@ -107,6 +108,7 @@ Statements 87.97% (5487/6237), Branches 81.52% (2723/3340), Functions 82.29% (10
 - **CI enforcement** garantiza que ningún commit future baje de 95% en statements/branches/functions/lines
 - **Baseline capture**: 87.97% → 96.29% statements, 90.25% → 97.61% lines
 - **Tests tooltip skipped**: 6 tests explicitamente skipped en `tooltip.directive.spec.ts` para evitar failures por limitaciones de entorno jsdom
+- **Tests context-menu**: 2 tests agregados + 23 tests originales = **25 tests passing** - valida el bug fix de close on right-click
 
 ### 🎯 Conclusión Final - T9 Completo (Máximo Alcance)
 

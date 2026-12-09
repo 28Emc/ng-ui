@@ -239,6 +239,33 @@ describe('ContextMenuComponent', () => {
     expect(document.querySelectorAll('[data-ctx-panel]').length).toBe(1);
   });
 
+  it('closes the panel on right click outside when already open', () => {
+    open();
+    document.body.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 100, clientY: 100 }));
+    fixture.detectChanges();
+
+    expect(panel()).toBeNull();
+  });
+
+  it('opens a new panel after closing the previous one with right click', () => {
+    open(100, 200);
+    fixture.detectChanges();
+
+    // Close with right click outside
+    document.body.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 300, clientY: 400 }));
+    fixture.detectChanges();
+
+    // Now open again with right click
+    trigger().dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 300, clientY: 400 }));
+    fixture.detectChanges();
+
+    expect(panel()).not.toBeNull();
+    const pane = document.querySelector('.cdk-overlay-pane') as HTMLElement;
+    expect(pane).not.toBeNull();
+    expect(pane.style.marginLeft).toBe('300px');
+    expect(pane.style.marginTop).toBe('400px');
+  });
+
   it('does nothing when the document is clicked while the panel is closed', () => {
     document.body.click();
     fixture.detectChanges();

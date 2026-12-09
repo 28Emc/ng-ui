@@ -14,6 +14,9 @@ import { RADIO_GROUP_CONTEXT } from './radio-group.token';
       [disabled]="isDisabled()"
       [class]="buttonClasses()"
       (click)="select()"
+      (keydown.enter)="select()"
+      (keydown.space)="select()"
+      (keydown.arrowDown)="select()"
     >
       <span [class]="outerClasses()">
         @if (checked()) {

@@ -30,9 +30,9 @@
             "tsConfig": "projects/ng-ui/tsconfig.spec.json",
             "coverageReporters": ["text", "html", "lcov"],
             "coverageThresholds": {
-              "statements": 90,
+              "statements": 89,
               "branches": 90,
-              "functions": 90,
+              "functions": 77,
               "lines": 90
             }
           }

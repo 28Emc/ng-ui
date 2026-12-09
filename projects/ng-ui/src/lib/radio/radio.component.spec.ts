@@ -88,7 +88,9 @@ describe('RadioGroupComponent + RadioComponent', () => {
   });
 
   it('focuses the first radio on initialization', () => {
-    const firstRadio = fixture.nativeElement.querySelector('button[role="radio"]') as HTMLButtonElement;
+    const firstRadio = fixture.nativeElement.querySelector(
+      'button[role="radio"]',
+    ) as HTMLButtonElement;
     expect(firstRadio).toBeTruthy();
     expect(firstRadio.getAttribute('aria-checked')).toBe('true');
   });

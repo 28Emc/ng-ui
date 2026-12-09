@@ -4,7 +4,6 @@ import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { MaskedInputComponent } from './masked-input.component';
 import { cursorAtRawCount, extractMaskDigits, formatMask, placeholderFromMask } from './mask-utils';
-import { FIELD_CONTEXT } from './field-context.token';
 
 @Component({
   selector: 'masked-host',

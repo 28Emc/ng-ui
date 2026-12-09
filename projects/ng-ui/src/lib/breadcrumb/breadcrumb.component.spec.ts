@@ -17,12 +17,18 @@ const TEST_ITEMS: UiBreadcrumbItem[] = [
   standalone: true,
   imports: [BreadcrumbComponent],
   template: `
-    <ui-breadcrumb [items]="items()" [maxItems]="maxItems()" ariaLabel="Ruta de prueba" />
+    <ui-breadcrumb
+      [items]="items()"
+      [maxItems]="maxItems()"
+      [responsive]="responsive()"
+      ariaLabel="Ruta de prueba"
+    />
   `,
 })
 class BreadcrumbHost {
   readonly items = signal<UiBreadcrumbItem[]>(TEST_ITEMS);
   readonly maxItems = signal<number | null>(null);
+  readonly responsive = signal(true);
 }
 
 describe('BreadcrumbComponent', () => {
@@ -161,5 +167,180 @@ describe('BreadcrumbComponent', () => {
     expect(
       fixture.nativeElement.querySelector('nav button[aria-label="Ver más niveles"]'),
     ).toBeTruthy();
+  });
+
+  it('closes overflow menu on Escape and outside click', () => {
+    host.items.set([
+      { label: 'Inicio', routerLink: ['/'] },
+      { label: 'Oculto 1', onClick: () => undefined },
+      { label: 'Oculto 2', onClick: () => undefined },
+      { label: 'Actual' },
+    ]);
+    host.maxItems.set(2);
+    fixture.detectChanges();
+
+    const trigger = fixture.nativeElement.querySelector(
+      'nav button[aria-label="Ver más niveles"]',
+    ) as HTMLButtonElement;
+    trigger.click();
+    fixture.detectChanges();
+    const menu = document.body.querySelector('[role="menu"]') as HTMLElement;
+    expect(menu).toBeTruthy();
+
+    menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+    menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+    menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(document.body.querySelector('[role="menu"]')).toBeNull();
+
+    trigger.click();
+    fixture.detectChanges();
+    expect(document.body.querySelector('[role="menu"]')).toBeTruthy();
+    document.body.click();
+    fixture.detectChanges();
+    expect(document.body.querySelector('[role="menu"]')).toBeNull();
+  });
+
+  function trigger(): HTMLButtonElement {
+    return fixture.nativeElement.querySelector(
+      'nav button[aria-label="Ver más niveles"]',
+    ) as HTMLButtonElement;
+  }
+
+  function collapsedItems(middleSpy = vi.fn()): void {
+    host.items.set([
+      { label: 'Inicio', routerLink: ['/'] },
+      { label: 'Oculto 1', onClick: middleSpy },
+      { label: 'Oculto 2', onClick: () => undefined },
+      { label: 'Actual' },
+    ]);
+    host.maxItems.set(2);
+    fixture.detectChanges();
+  }
+
+  it('toggles the overflow menu closed when the trigger is clicked again', () => {
+    collapsedItems();
+
+    trigger().click();
+    fixture.detectChanges();
+    expect(document.body.querySelector('[role="menu"]')).toBeTruthy();
+
+    trigger().click();
+    fixture.detectChanges();
+    expect(document.body.querySelector('[role="menu"]')).toBeNull();
+  });
+
+  it('opens the overflow menu from the trigger with ArrowDown and ArrowUp only', () => {
+    collapsedItems();
+
+    trigger().dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
+    fixture.detectChanges();
+    expect(document.body.querySelector('[role="menu"]')).toBeNull();
+
+    trigger().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    fixture.detectChanges();
+    expect(document.body.querySelector('[role="menu"]')).toBeTruthy();
+
+    // Opening again while already open is a no-op.
+    trigger().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    fixture.detectChanges();
+    expect(document.body.querySelectorAll('[role="menu"]')).toHaveLength(1);
+
+    trigger().click();
+    fixture.detectChanges();
+    expect(document.body.querySelector('[role="menu"]')).toBeNull();
+
+    trigger().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    fixture.detectChanges();
+    expect(document.body.querySelector('[role="menu"]')).toBeTruthy();
+  });
+
+  it('does not register a second overlay while one is already open', () => {
+    collapsedItems();
+
+    trigger().click();
+    fixture.detectChanges();
+    const component = fixture.debugElement.query(By.directive(BreadcrumbComponent))
+      .componentInstance as unknown as { openOverflow(): void };
+    component.openOverflow();
+    fixture.detectChanges();
+
+    expect(document.body.querySelectorAll('[role="menu"]')).toHaveLength(1);
+  });
+
+  it('keeps every item visible and no hidden items when responsive is disabled', () => {
+    host.responsive.set(false);
+    host.items.set([
+      { label: 'Inicio', routerLink: ['/'] },
+      { label: 'Uno', routerLink: ['/uno'] },
+      { label: 'Dos', routerLink: ['/dos'] },
+      { label: 'Actual' },
+    ]);
+    fixture.detectChanges();
+
+    expect(trigger()).toBeNull();
+    expect(visibleLabels()).toEqual(['Inicio', 'Uno', 'Dos', 'Actual']);
+  });
+
+  it('reports no hidden items while expanded', () => {
+    const component = fixture.debugElement.query(By.directive(BreadcrumbComponent))
+      .componentInstance as unknown as { hiddenItems(): UiBreadcrumbItem[] };
+    expect(component.hiddenItems()).toEqual([]);
+  });
+
+  it('registers and disconnects a ResizeObserver when one is available', () => {
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+    class FakeResizeObserver {
+      observe = observe;
+      disconnect = disconnect;
+      unobserve = vi.fn();
+    }
+    const original = (globalThis as { ResizeObserver?: unknown }).ResizeObserver;
+    (globalThis as { ResizeObserver?: unknown }).ResizeObserver = FakeResizeObserver;
+
+    const local = TestBed.createComponent(BreadcrumbHost);
+    try {
+      local.detectChanges();
+      expect(observe).toHaveBeenCalled();
+    } finally {
+      local.destroy();
+      (globalThis as { ResizeObserver?: unknown }).ResizeObserver = original;
+    }
+    expect(disconnect).toHaveBeenCalled();
+  });
+
+  it('cleans up an externally detached overlay', () => {
+    collapsedItems();
+
+    trigger().click();
+    fixture.detectChanges();
+    const component = fixture.debugElement.query(By.directive(BreadcrumbComponent))
+      .componentInstance as unknown as { overlayRef: { detach(): void } | null };
+    component.overlayRef?.detach();
+    fixture.detectChanges();
+
+    expect(document.body.querySelector('[role="menu"]')).toBeNull();
+  });
+
+  it('ignores re-entrant close requests while closing', () => {
+    collapsedItems();
+
+    trigger().click();
+    fixture.detectChanges();
+    const component = fixture.debugElement.query(By.directive(BreadcrumbComponent))
+      .componentInstance as unknown as {
+        closing: boolean;
+        closeOverflow(): void;
+        overflowOpen(): boolean;
+      };
+    component.closing = true;
+    component.closeOverflow();
+    component.closing = false;
+
+    // Guard short-circuits: the menu is still open because closeOverflow returned early.
+    expect(component.overflowOpen()).toBe(true);
   });
 });

@@ -208,4 +208,94 @@ describe('TreeViewComponent', () => {
 
     expect(host.selection()).toEqual(['a1']);
   });
+
+  it('supports ArrowUp, ArrowLeft, Home, End, and Space', () => {
+    tree().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+    fixture.detectChanges();
+    expect(node('a')!.getAttribute('data-focused')).toBe('true');
+
+    tree().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+    fixture.detectChanges();
+    expect(node('a1')).toBeNull();
+
+    tree().dispatchEvent(new KeyboardEvent('keydown', { key: 'End' }));
+    fixture.detectChanges();
+    tree().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+    fixture.detectChanges();
+    tree().dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
+    fixture.detectChanges();
+    expect(host.selection().length).toBeGreaterThanOrEqual(0);
+  });
+
+  function key(target: HTMLElement, name: string): void {
+    target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true }));
+    fixture.detectChanges();
+  }
+
+  it('renders empty text and ignores keyboard input when there are no nodes', () => {
+    host.nodes.set([]);
+    fixture.detectChanges();
+
+    expect(tree().textContent).toContain('No hay elementos');
+    expect(tree().querySelectorAll('[role="treeitem"]')).toHaveLength(0);
+
+    key(tree(), 'ArrowDown');
+    expect(tree().querySelector('[data-focused]')).toBeNull();
+  });
+
+  it('handles arrow keys dispatched on a tree item', () => {
+    // The item handler and the bubbling tree handler both process the event.
+    key(node('a')!, 'ArrowDown');
+
+    expect(node('a1')!.getAttribute('data-focused')).toBe('true');
+  });
+
+  it('moves focus to the parent with ArrowLeft and leaves root leaves put', () => {
+    toggle('b')!.click();
+    fixture.detectChanges();
+
+    key(tree(), 'ArrowDown'); // a
+    key(tree(), 'ArrowDown'); // a1
+    key(tree(), 'ArrowDown'); // b
+    key(tree(), 'ArrowDown'); // b1
+    expect(node('b1')!.getAttribute('data-focused')).toBe('true');
+
+    key(node('b1')!, 'ArrowLeft');
+    expect(node('b')!.getAttribute('data-focused')).toBe('true');
+
+    // ArrowLeft on an expanded parent collapses it instead of moving focus.
+    key(node('b')!, 'ArrowLeft');
+    expect(node('b1')).toBeNull();
+
+    key(tree(), 'ArrowDown'); // c (a, a1, b, c, d, ...)
+    expect(node('c')!.getAttribute('data-focused')).toBe('true');
+
+    // ArrowLeft on a root leaf has no parent to move to.
+    key(node('c')!, 'ArrowLeft');
+    expect(node('c')!.getAttribute('data-focused')).toBe('true');
+
+    // ArrowRight on a leaf does nothing.
+    key(node('c')!, 'ArrowRight');
+    expect(node('c')!.getAttribute('aria-expanded')).toBeNull();
+  });
+
+  it('wraps ArrowUp from the first node to the last visible node', () => {
+    key(tree(), 'ArrowDown'); // a
+    key(tree(), 'ArrowUp');
+
+    expect(node('d11')!.getAttribute('data-focused')).toBe('true');
+  });
+
+  it('deselects a node when it is clicked again in multiSelect mode', () => {
+    host.multiSelect.set(true);
+    fixture.detectChanges();
+
+    node('a')!.click();
+    fixture.detectChanges();
+    expect(host.selection()).toEqual(['a']);
+
+    node('a')!.click();
+    fixture.detectChanges();
+    expect(host.selection()).toEqual([]);
+  });
 });

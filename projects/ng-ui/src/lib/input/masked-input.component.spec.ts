@@ -4,6 +4,7 @@ import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { MaskedInputComponent } from './masked-input.component';
 import { cursorAtRawCount, extractMaskDigits, formatMask, placeholderFromMask } from './mask-utils';
+import { FIELD_CONTEXT } from './field-context.token';
 
 @Component({
   selector: 'masked-host',
@@ -16,6 +17,7 @@ import { cursorAtRawCount, extractMaskDigits, formatMask, placeholderFromMask } 
       [name]="name()"
       [autocomplete]="autocomplete()"
       [emitMasked]="emitMasked()"
+      [invalid]="invalid()"
       [ngModel]="value()"
       (ngModelChange)="value.set($event)"
     />
@@ -27,6 +29,7 @@ class MaskedHost {
   readonly name = signal('');
   readonly autocomplete = signal('');
   readonly emitMasked = signal(false);
+  readonly invalid = signal(false);
   readonly value = signal('');
 }
 

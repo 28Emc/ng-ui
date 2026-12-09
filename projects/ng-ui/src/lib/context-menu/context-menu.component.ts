@@ -36,13 +36,9 @@ export interface UiContextMenuItem {
     <div
       #trigger
       data-ctx-trigger
-      role="button"
       tabindex="0"
-      aria-haspopup="menu"
-      [attr.aria-expanded]="open()"
       (contextmenu)="onContextMenu($event)"
       (keydown)="onTriggerKeydown($event)"
-      (click)="onTriggerClick($event)"
     >
       <ng-content />
     </div>
@@ -123,16 +119,6 @@ export class ContextMenuComponent {
   protected onContextMenu(event: MouseEvent): void {
     event.preventDefault();
     this.openPanel(event.clientX, event.clientY);
-  }
-
-  protected onTriggerClick(event: MouseEvent): void {
-    event.preventDefault();
-    if (this.open()) {
-      this.close();
-    } else {
-      const rect = this.triggerEl()?.nativeElement.getBoundingClientRect();
-      this.openPanel(rect?.left ?? 0, rect?.bottom ?? 0);
-    }
   }
 
   protected onTriggerKeydown(event: KeyboardEvent): void {

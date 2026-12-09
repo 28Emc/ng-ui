@@ -5,7 +5,8 @@ const meta: Meta<DateRangePickerComponent> = {
   title: 'Pickers/DateRangePicker',
   component: DateRangePickerComponent,
   args: {
-    placeholder: 'Selecciona un rango',
+    startPlaceholder: 'Desde',
+    endPlaceholder: 'Hasta',
     value: null,
     min: undefined,
     max: undefined,
@@ -14,7 +15,7 @@ const meta: Meta<DateRangePickerComponent> = {
   },
   render: (args) => ({
     props: args,
-    template: `<ui-daterangepicker [placeholder]="placeholder" [value]="value" [min]="min" [max]="max" [disabled]="disabled" [name]="name" />`,
+    template: `<ui-daterangepicker [startPlaceholder]="startPlaceholder" [endPlaceholder]="endPlaceholder" [value]="value" [min]="min" [max]="max" [disabled]="disabled" [name]="name" />`,
   }),
 };
 

@@ -93,4 +93,61 @@ describe('RatingComponent', () => {
     fixture.detectChanges();
     expect(host.value()).toBe(0);
   });
+
+  it('highlights stars on hover/focus and resets on mouseleave/blur', () => {
+    stars()[2].dispatchEvent(new Event('mouseenter'));
+    fixture.detectChanges();
+    let svgs = fixture.nativeElement.querySelectorAll('svg') as NodeListOf<SVGElement>;
+    expect(svgs[2].getAttribute('fill')).toBe('currentColor');
+
+    stars()[2].dispatchEvent(new Event('mouseleave'));
+    fixture.detectChanges();
+    svgs = fixture.nativeElement.querySelectorAll('svg') as NodeListOf<SVGElement>;
+    expect(svgs[2].getAttribute('fill')).toBe('none');
+
+    stars()[1].dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    svgs = fixture.nativeElement.querySelectorAll('svg') as NodeListOf<SVGElement>;
+    expect(svgs[1].getAttribute('fill')).toBe('currentColor');
+
+    stars()[1].dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+    svgs = fixture.nativeElement.querySelectorAll('svg') as NodeListOf<SVGElement>;
+    expect(svgs[1].getAttribute('fill')).toBe('none');
+  });
+
+  it('supports keyboard navigation with arrows, Home and End', () => {
+    stars()[0].focus();
+    stars()[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(document.activeElement).toBe(stars()[1]);
+
+    stars()[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    expect(document.activeElement).toBe(stars()[0]);
+
+    stars()[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    expect(document.activeElement).toBe(stars()[1]);
+
+    stars()[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    expect(document.activeElement).toBe(stars()[0]);
+
+    stars()[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+    expect(document.activeElement).toBe(stars()[4]);
+
+    stars()[4].dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+    expect(document.activeElement).toBe(stars()[0]);
+  });
+
+  it('supports setDisabledState and writeValue(null)', () => {
+    const comp = fixture.debugElement.query(By.directive(RatingComponent))
+      .componentInstance as RatingComponent;
+    comp.writeValue(null);
+    fixture.detectChanges();
+    expect((comp as any).value()).toBe(0);
+
+    comp.setDisabledState(true);
+    fixture.detectChanges();
+    stars()[2].click();
+    fixture.detectChanges();
+    expect(host.value()).toBe(0);
+  });
 });

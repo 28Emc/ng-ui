@@ -39,7 +39,6 @@ import { BreadcrumbComponent } from '../breadcrumb/breadcrumb.component';
 import { EmptyStateComponent } from '../feedback/empty-state.component';
 import { StatCardComponent } from '../card/stat-card.component';
 import { PageLoaderComponent } from '../feedback/page-loader.component';
-import { SparklineComponent } from '../sparkline/sparkline.component';
 import { ScreenReaderOnlyComponent } from '../screen-reader-only/screen-reader-only.component';
 import { FormSectionComponent } from '../form-section/form-section.component';
 import { SkeletonComponent } from '../feedback/skeleton.component';
@@ -391,13 +390,6 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
 
   @Component({
     standalone: true,
-    imports: [SparklineComponent],
-    template: `<ui-sparkline [data]="[1, 3, 2, 5, 4]" label="Tendencia"></ui-sparkline>`,
-  })
-  class SparklineHost {}
-
-  @Component({
-    standalone: true,
     imports: [ScreenReaderOnlyComponent],
     template: `<ui-screen-reader-only
       ><p>Texto para lectores de pantalla</p></ui-screen-reader-only
@@ -580,10 +572,6 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
 
   it('page-loader has no violations', async () => {
     await expectClean(createHost(PageLoaderHost).nativeElement, 'ui-page-loader');
-  });
-
-  it('sparkline has no violations', async () => {
-    await expectClean(createHost(SparklineHost).nativeElement, 'ui-sparkline');
   });
 
   it('screen-reader-only has no violations', async () => {

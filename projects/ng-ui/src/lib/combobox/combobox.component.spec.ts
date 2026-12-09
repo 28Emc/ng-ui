@@ -19,6 +19,7 @@ const OPTIONS = [
     <ui-combobox
       [options]="options()"
       [name]="name()"
+      [invalid]="invalid()"
       [ngModel]="value()"
       (ngModelChange)="value.set($event)"
     />
@@ -27,6 +28,7 @@ const OPTIONS = [
 class ComboboxHost {
   readonly options = signal(OPTIONS);
   readonly name = signal('');
+  readonly invalid = signal(false);
   readonly value = signal<string | null>(null);
 }
 
@@ -155,5 +157,132 @@ describe('ComboboxComponent', () => {
       (d as HTMLElement).classList.contains('focus-within:ring-4'),
     );
     expect(wrapper).toBeTruthy();
+  });
+
+  it('closes on click outside via pointerdown and supports toggle button', () => {
+    const toggleBtn = fixture.nativeElement.querySelector('button[aria-label]') as HTMLButtonElement;
+    toggleBtn.click();
+    fixture.detectChanges();
+    expect((comp() as any).isOpen()).toBe(true);
+
+    document.body.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+    fixture.detectChanges();
+    expect((comp() as any).isOpen()).toBe(false);
+
+    toggleBtn.click();
+    fixture.detectChanges();
+    expect((comp() as any).isOpen()).toBe(true);
+    toggleBtn.click();
+    fixture.detectChanges();
+    expect((comp() as any).isOpen()).toBe(false);
+  });
+
+  it('supports keyboard navigation, Escape and setDisabledState', () => {
+    input().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    fixture.detectChanges();
+    expect((comp() as any).isOpen()).toBe(true);
+
+    input().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    fixture.detectChanges();
+    expect(host.value()).toBe('angular');
+
+    input().dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect((comp() as any).isOpen()).toBe(false);
+
+    comp().setDisabledState(true);
+    fixture.detectChanges();
+    expect(input().disabled).toBe(true);
+  });
+
+  it('prevents default on option mousedown and tracks hover via mouseenter', () => {
+    input().dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    const options = listboxOptions();
+
+    const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    options[1].dispatchEvent(down);
+    expect(down.defaultPrevented).toBe(true);
+
+    options[2].dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+    fixture.detectChanges();
+    expect(input().getAttribute('aria-activedescendant')).toBe(
+      `${(comp() as any).listboxId}-option-2`,
+    );
+  });
+
+  it('ignores clicks on listbox chrome that are not options', () => {
+    input().dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    const listbox = document.querySelector('ul[role="listbox"]') as HTMLElement;
+    listbox.click();
+    fixture.detectChanges();
+    expect(host.value()).toBeNull();
+    expect((comp() as any).isOpen()).toBe(true);
+  });
+
+  it('keeps the panel open on ArrowDown when no options match', () => {
+    input().dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    input().value = 'zzz';
+    input().dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    input().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    fixture.detectChanges();
+    expect((comp() as any).isOpen()).toBe(true);
+    expect(input().getAttribute('aria-activedescendant')).toBeNull();
+  });
+
+  it('wraps active option backwards with ArrowUp', () => {
+    input().dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    input().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    fixture.detectChanges();
+    expect(input().getAttribute('aria-activedescendant')).toBe(
+      `${(comp() as any).listboxId}-option-2`,
+    );
+  });
+
+  it('closes on Enter when open with no active option', () => {
+    input().dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    expect((comp() as any).isOpen()).toBe(true);
+    input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    fixture.detectChanges();
+    expect((comp() as any).isOpen()).toBe(false);
+  });
+
+  it('closes on Escape dispatched through the overlay keydown stream', () => {
+    input().dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    expect((comp() as any).isOpen()).toBe(true);
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+    );
+    fixture.detectChanges();
+    expect((comp() as any).isOpen()).toBe(false);
+  });
+
+  it('applies invalid field classes when invalid is set', () => {
+    host.invalid.set(true);
+    fixture.detectChanges();
+    const field = input().parentElement as HTMLElement;
+    expect(field.className).toContain('border-danger');
+    expect(field.className).toContain('focus-within:ring-danger/15');
+  });
+
+  it('uses default change/touched hooks when used without a form control', () => {
+    const direct = TestBed.createComponent(ComboboxComponent);
+    direct.detectChanges();
+    const el = direct.nativeElement.querySelector('input') as HTMLInputElement;
+    el.value = 'desconocido';
+    el.dispatchEvent(new Event('input'));
+    direct.detectChanges();
+    el.dispatchEvent(new Event('blur'));
+    direct.detectChanges();
+    expect(el.value).toBe('');
   });
 });

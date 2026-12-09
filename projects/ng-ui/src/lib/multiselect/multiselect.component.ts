@@ -2,6 +2,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  HostListener,
   TemplateRef,
   ViewContainerRef,
   computed,
@@ -61,7 +62,7 @@ let uidCounter = 0;
                 [disabled]="disabled() || formDisabled()"
                 (mousedown)="$event.preventDefault()"
                 (click)="removeChip($event, chip.value)"
-                class="text-brand-500 transition-colors duration-150 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50 dark:text-brand-400 dark:hover:text-brand-300"
+                class="cursor-pointer text-brand-500 transition-colors duration-150 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50 dark:text-brand-400 dark:hover:text-brand-300"
               >
                 <svg lucideX [size]="12" [strokeWidth]="2.5" />
               </button>
@@ -101,7 +102,7 @@ let uidCounter = 0;
           [disabled]="disabled() || formDisabled()"
           [attr.aria-label]="'Alternar opciones'"
           (click)="toggle()"
-          class="-mr-1 shrink-0 rounded-md p-1 text-muted transition-colors duration-150 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50"
+          class="-mr-1 shrink-0 cursor-pointer rounded-md p-1 text-muted transition-colors duration-150 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50"
         >
           <svg lucideChevronDown [size]="16" [strokeWidth]="2" [class]="chevronClasses()" />
         </button>
@@ -171,6 +172,19 @@ export class MultiSelectComponent implements ControlValueAccessor {
   private _onChange: (value: string[]) => void = () => {};
 
   protected onTouched: () => void = () => {};
+
+  @HostListener('document:pointerdown', ['$event'])
+  @HostListener('document:click', ['$event'])
+  onDocumentPointerOrClick(event: Event): void {
+    if (!this.isOpen()) return;
+    const target = event.target as Node | null;
+    if (
+      !this.elementRef.nativeElement.contains(target) &&
+      !this.overlayRef?.overlayElement.contains(target)
+    ) {
+      this.close();
+    }
+  }
 
   protected readonly normalizedOptions = computed<NormalizedOption[]>(() =>
     this.options().map((option) =>

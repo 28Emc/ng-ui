@@ -27,7 +27,14 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/ng-ui/tsconfig.spec.json"
+            "tsConfig": "projects/ng-ui/tsconfig.spec.json",
+            "coverageReporters": ["text", "html", "lcov"],
+            "coverageThresholds": {
+              "statements": 95,
+              "branches": 95,
+              "functions": 95,
+              "lines": 95
+            }
           }
         },
         "lint": {

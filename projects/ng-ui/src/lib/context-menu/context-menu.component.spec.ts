@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ContextMenuComponent, type UiContextMenuItem } from './context-menu.component';
 
 @Component({
@@ -29,13 +30,21 @@ class CtxHost {
 describe('ContextMenuComponent', () => {
   let fixture: ComponentFixture<CtxHost>;
   let host: CtxHost;
+  let ctx: ContextMenuComponent;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({ imports: [CtxHost] }).compileComponents();
     fixture = TestBed.createComponent(CtxHost);
     host = fixture.componentInstance;
     fixture.detectChanges();
+    ctx = fixture.debugElement.query(By.directive(ContextMenuComponent))
+      .componentInstance as ContextMenuComponent;
   });
+
+  function openViaKey(key: string, shiftKey = false): void {
+    trigger().dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey }));
+    fixture.detectChanges();
+  }
 
   function trigger(): HTMLElement {
     return fixture.nativeElement.querySelector('[data-ctx-trigger]') as HTMLElement;
@@ -151,5 +160,159 @@ describe('ContextMenuComponent', () => {
 
     expect(host.selected.map((i) => i.id)).toEqual(['copy']);
     expect(panel()).toBeNull();
+  });
+
+  it('opens the panel from the trigger for every supported key and ignores others', () => {
+    for (const key of ['ArrowDown', 'ArrowUp', 'Enter', ' ', 'ContextMenu']) {
+      openViaKey(key);
+      expect(panel()).not.toBeNull();
+      panel()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      fixture.detectChanges();
+      expect(panel()).toBeNull();
+    }
+
+    openViaKey('F10', true);
+    expect(panel()).not.toBeNull();
+
+    panel()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    openViaKey('a');
+    expect(panel()).toBeNull();
+  });
+
+  it('navigates the menu with ArrowUp, Home and End', () => {
+    open();
+    const items = menuItems().filter((b) => !b.disabled);
+    expect(document.activeElement).toBe(items[0]);
+
+    panel()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+    expect(document.activeElement).toBe(items[items.length - 1]);
+
+    panel()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+    expect(document.activeElement).toBe(items[0]);
+
+    panel()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'End' }));
+    expect(document.activeElement).toBe(items[items.length - 1]);
+
+    panel()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home' }));
+    expect(document.activeElement).toBe(items[0]);
+  });
+
+  it('does nothing on Enter when no menu item is focused', () => {
+    open();
+    (document.activeElement as HTMLElement).blur();
+    panel()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    fixture.detectChanges();
+
+    expect(host.selected).toEqual([]);
+    expect(panel()).not.toBeNull();
+  });
+
+  it('returns early on keydown when there are no enabled items', () => {
+    host.items.set([{ id: 'only', label: 'Solo', disabled: true }]);
+    fixture.detectChanges();
+    open();
+
+    panel()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+    fixture.detectChanges();
+
+    expect(panel()).not.toBeNull();
+    expect(host.selected).toEqual([]);
+  });
+
+  it('ignores click events dispatched on a disabled item', () => {
+    open();
+    const disabled = panel()!.querySelector(
+      '[role="menuitem"][aria-disabled="true"]',
+    ) as HTMLButtonElement;
+    disabled.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    fixture.detectChanges();
+
+    expect(host.selected).toEqual([]);
+  });
+
+  it('ignores a second contextmenu while the panel is already open', () => {
+    open();
+    trigger().dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));
+    fixture.detectChanges();
+
+    expect(document.querySelectorAll('[data-ctx-panel]').length).toBe(1);
+  });
+
+  it('does nothing when the document is clicked while the panel is closed', () => {
+    document.body.click();
+    fixture.detectChanges();
+
+    expect(panel()).toBeNull();
+  });
+
+  it('keeps the panel open when the trigger itself is clicked', () => {
+    open();
+    trigger().dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    fixture.detectChanges();
+
+    expect(panel()).not.toBeNull();
+  });
+
+  it('closes through the document listener for outside targets', () => {
+    open();
+    (
+      ctx as unknown as { onDocumentClick(event: MouseEvent): void }
+    ).onDocumentClick(new MouseEvent('click'));
+    fixture.detectChanges();
+
+    expect(panel()).toBeNull();
+  });
+
+  it('closes when Escape is handled by the overlay keydown events', () => {
+    open();
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+
+    expect(panel()).toBeNull();
+  });
+
+  it('clamps the panel into the viewport when opened near the edge', async () => {
+    const rect = {
+      width: 100,
+      height: 100,
+      top: 0,
+      left: 0,
+      right: 100,
+      bottom: 100,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    } as DOMRect;
+    const rectSpy = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(rect);
+
+    open(5000, 5000);
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+    expect(pane()!.style.marginLeft).toBe('916px');
+    expect(pane()!.style.marginTop).toBe('660px');
+    rectSpy.mockRestore();
+  });
+
+  it('keeps the coordinates when the panel already fits in the viewport', async () => {
+    const rect = {
+      width: 100,
+      height: 100,
+      top: 0,
+      left: 0,
+      right: 100,
+      bottom: 100,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    } as DOMRect;
+    const rectSpy = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(rect);
+
+    open(50, 60);
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+    expect(pane()!.style.marginLeft).toBe('50px');
+    expect(pane()!.style.marginTop).toBe('60px');
+    rectSpy.mockRestore();
   });
 });

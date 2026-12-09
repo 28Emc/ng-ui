@@ -5,10 +5,11 @@ import * as DateRangePickerStories from './daterangepicker.stories';
 
 # DateRangePicker
 
-Selector de rango de fechas con dos calendarios en un mismo overlay CDK.
-Se elige inicio y fin en un solo panel; el rango se resalta, con vista
-previa al pasar el mouse. Validación `min`/`max` y `ControlValueAccessor`.
-El valor se guarda como `[startISO, endISO]`.
+Selector de rango de fechas con **dos inputs independientes** (**Desde** y **Hasta**) y dos
+calendarios en un mismo overlay CDK. Al seleccionar el input **Desde** y elegir la primera fecha,
+el foco avanza automáticamente al input **Hasta** dentro del mismo contenedor para completar el rango.
+Incluye vista previa al pasar el mouse, validación `min`/`max`, cierre al hacer clic fuera e
+implementación de `ControlValueAccessor`. El valor se guarda como `[startISO, endISO]`.
 
 <Canvas of={DateRangePickerStories.Default} />
 <Controls of={DateRangePickerStories.Default} />
@@ -21,7 +22,8 @@ El valor se guarda como `[startISO, endISO]`.
 
 <Source
   code={`<ui-daterangepicker
-  placeholder="Rango de fechas"
+  startPlaceholder="Desde"
+  endPlaceholder="Hasta"
   [min]="minDate"
   [max]="maxDate"
   formControlName="period"
@@ -29,19 +31,17 @@ El valor se guarda como `[startISO, endISO]`.
   language="html"
 />
 
-El campo también acepta escribir ambos extremos separados por `–`,
-`-` o `a` (ej. `10/02/1991 a 15/02/1991`).
+Cada input acepta escribir la fecha con `inputmode="numeric"` y `autocomplete="off"`: la máscara
+inserta los separadores automáticamente mientras se escribe.
 
-| Input         | Tipo                       | Descripción                                                         |
-| ------------- | -------------------------- | ------------------------------------------------------------------- |
-| `value`       | `[string, string] \| null` | Rango `[inicio, fin]` en ISO `YYYY-MM-DD`                           |
-| `placeholder` | `string`                   | Texto del campo vacío                                               |
-| `name`        | `string`                   | Atributo `name`                                                     |
-| `format`      | `string`                   | `'d'…` → `dd/MM/yyyy`, `'m'…` → `MM/dd/yyyy`, `'y'…` → `yyyy/MM/dd` |
-| `min`         | `string`                   | Fecha mínima permitida (ISO)                                        |
-| `max`         | `string`                   | Fecha máxima permitida (ISO)                                        |
-| `invalid`     | `boolean`                  | Estilo de error                                                     |
-| `disabled`    | `boolean`                  | Deshabilita el control                                              |
-
-El input usa `inputmode="numeric"` y `autocomplete="off"`: la máscara inserta los separadores
-automáticamente mientras se escribe.
+| Input              | Tipo                       | Descripción                                                         |
+| ------------------ | -------------------------- | ------------------------------------------------------------------- |
+| `value`            | `[string, string] \| null` | Rango `[inicio, fin]` en ISO `YYYY-MM-DD`                           |
+| `startPlaceholder` | `string`                   | Placeholder del input **Desde** (por defecto `'Desde'`)             |
+| `endPlaceholder`   | `string`                   | Placeholder del input **Hasta** (por defecto `'Hasta'`)             |
+| `name`             | `string`                   | Prefijo del atributo `name` (`<name>-start` y `<name>-end`)         |
+| `format`           | `string`                   | `'d'…` → `dd/MM/yyyy`, `'m'…` → `MM/dd/yyyy`, `'y'…` → `yyyy/MM/dd` |
+| `min`              | `string`                   | Fecha mínima permitida (ISO)                                        |
+| `max`              | `string`                   | Fecha máxima permitida (ISO)                                        |
+| `invalid`          | `boolean`                  | Estilo de error                                                     |
+| `disabled`         | `boolean`                  | Deshabilita el control                                              |

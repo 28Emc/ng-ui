@@ -165,4 +165,14 @@ describe('OtpInputComponent', () => {
 
     expect(document.activeElement).toBe(boxes()[0]);
   });
+
+  it('renders 4 boxes when length is 4', () => {
+    expect(boxes()).toHaveLength(4);
+  });
+
+  it('renders 6 boxes when length is changed to 6', () => {
+    host.length.set(6);
+    fixture.detectChanges();
+    expect(boxes()).toHaveLength(6);
+  });
 });

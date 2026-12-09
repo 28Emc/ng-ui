@@ -5,8 +5,9 @@ import * as SelectStories from './select.stories';
 
 # Select
 
-Campo desplegable nativo estilizado. Implementa `ControlValueAccessor`, por lo que funciona con
-`formControlName`, `ngModel` y formularios reactivos.
+Selector desplegable estilizado con **CDK Overlay** (`role="combobox"` + `role="listbox"`).
+Soporta navegación por teclado, cierre al hacer clic fuera, opciones mediante el input `[options]`
+o elementos `<option>` proyectados, e implementa `ControlValueAccessor` para `formControlName` y `ngModel`.
 
 <Canvas of={SelectStories.Default} />
 <Controls of={SelectStories.Default} />

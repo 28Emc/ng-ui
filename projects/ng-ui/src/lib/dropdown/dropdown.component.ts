@@ -2,6 +2,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  HostListener,
   TemplateRef,
   ViewContainerRef,
   computed,
@@ -67,6 +68,16 @@ export class DropdownComponent {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.close());
+  }
+
+  @HostListener('document:pointerdown', ['$event'])
+  @HostListener('document:click', ['$event'])
+  onDocumentPointerOrClick(event: Event): void {
+    if (!this.isOpen()) return;
+    const target = event.target as Node | null;
+    if (!this.isTrigger(target) && !this.overlayRef?.overlayElement.contains(target)) {
+      this.close();
+    }
   }
 
   protected toggle(): void {

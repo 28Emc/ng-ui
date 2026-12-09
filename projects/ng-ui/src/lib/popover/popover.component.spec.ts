@@ -1,19 +1,25 @@
 import { Component, signal } from '@angular/core';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { PopoverComponent } from './popover.component';
-import type { PopoverPlacement } from './popover.component';
+import type { PopoverPlacement, PopoverAlign } from './popover.component';
 
 @Component({
   selector: 'popover-host',
   standalone: true,
   imports: [PopoverComponent],
   template: `
-    <ui-popover [label]="label()" [placement]="placement()">Contenido del popover</ui-popover>
+    <ui-popover
+      [label]="label()"
+      [placement]="placement()"
+      [align]="align()"
+      >Contenido del popover</ui-popover
+    >
   `,
 })
 class PopoverHost {
   readonly label = signal('Acciones');
   readonly placement = signal<PopoverPlacement>('bottom');
+  readonly align = signal<PopoverAlign>('center');
 }
 
 describe('PopoverComponent', () => {
@@ -89,5 +95,86 @@ describe('PopoverComponent', () => {
     host.label.set('Más');
     fixture.detectChanges();
     expect(trigger().textContent?.trim()).toContain('Más');
+  });
+
+  it('opens with ArrowUp, Enter and Space keys', () => {
+    for (const key of ['ArrowUp', 'Enter', ' ']) {
+      trigger().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      fixture.detectChanges();
+      expect(panel()).toBeTruthy();
+      trigger().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      fixture.detectChanges();
+      // Open again via click for the next key iteration (keydown while open is a no-op).
+      if (panel()) {
+        document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        fixture.detectChanges();
+      }
+    }
+  });
+
+  it('ignores trigger keydown when the panel is already open', () => {
+    trigger().click();
+    fixture.detectChanges();
+    expect(panel()).toBeTruthy();
+    trigger().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    fixture.detectChanges();
+    expect(document.querySelectorAll('.cdk-overlay-container [role="dialog"]').length).toBe(1);
+  });
+
+  it('closes on Escape delivered through the overlay keydown stream', () => {
+    trigger().click();
+    fixture.detectChanges();
+    expect(panel()).toBeTruthy();
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+    );
+    fixture.detectChanges();
+    expect(panel()).toBeNull();
+  });
+
+  it('opens for top placement with end alignment', () => {
+    host.placement.set('top');
+    host.align.set('end');
+    fixture.detectChanges();
+    trigger().click();
+    fixture.detectChanges();
+    expect(panel()).toBeTruthy();
+  });
+
+  it('opens for left placement with start alignment', () => {
+    host.placement.set('left');
+    host.align.set('start');
+    fixture.detectChanges();
+    trigger().click();
+    fixture.detectChanges();
+    expect(panel()).toBeTruthy();
+  });
+
+  it('opens for right placement with end alignment', () => {
+    host.placement.set('right');
+    host.align.set('end');
+    fixture.detectChanges();
+    trigger().click();
+    fixture.detectChanges();
+    expect(panel()).toBeTruthy();
+  });
+
+  it('opens for horizontal placement with center alignment', () => {
+    host.placement.set('left');
+    host.align.set('center');
+    fixture.detectChanges();
+    trigger().click();
+    fixture.detectChanges();
+    expect(panel()).toBeTruthy();
+  });
+
+  it('keeps the panel open on an outside pointer over the trigger itself', () => {
+    trigger().click();
+    fixture.detectChanges();
+    expect(panel()).toBeTruthy();
+    trigger().dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    // The trigger is excluded from outside-pointer close handling.
+    expect(panel()).toBeTruthy();
   });
 });

@@ -106,4 +106,44 @@ describe('ToastService', () => {
     vi.advanceTimersByTime(2);
     expect(service.toasts().length).toBe(0);
   });
+
+  it('pauses a non-existent toast id', () => {
+    service.pause('non-existent-id');
+    // No error, just no-op
+  });
+
+  it('resumes a non-paused toast', () => {
+    const id = service.toast({ title: 'A', duration: 1000 });
+    // Timer is not paused, resume should be no-op
+    service.resume(id);
+    expect(service.toasts().length).toBe(1);
+  });
+
+  it('does not schedule auto-dismiss when duration is 0', () => {
+    vi.useFakeTimers();
+    service.toast({ title: 'A', duration: 0 });
+    vi.advanceTimersByTime(10000);
+    // Toast should still be there since no timeout was scheduled
+    expect(service.toasts().length).toBe(1);
+  });
+
+  it('trimToMax dismisses oldest when over limit', () => {
+    service.maxToasts.set(2);
+    service.toast({ title: 'A' });
+    service.toast({ title: 'B' });
+    service.toast({ title: 'C' });
+    // Now we have 3 toasts but max is 2, oldest should be dismissed
+    expect(service.toasts().length).toBe(2);
+    expect(service.toasts()[0].title).toBe('B');
+    expect(service.toasts()[1].title).toBe('C');
+  });
+
+  it('trims to maxToasts when over limit', () => {
+    service.maxToasts.set(1);
+    service.toast({ title: 'A' });
+    service.toast({ title: 'B' });
+    // trimToMax runs on each toast addition, so only 1 should remain
+    expect(service.toasts().length).toBe(1);
+    expect(service.toasts()[0].title).toBe('B');
+  });
 });

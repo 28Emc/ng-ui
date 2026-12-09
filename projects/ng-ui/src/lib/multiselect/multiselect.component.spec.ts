@@ -20,6 +20,7 @@ const OPTIONS: MultiSelectOption[] = [
     <ui-multiselect
       [options]="options()"
       [name]="name()"
+      [invalid]="invalid()"
       [ngModel]="value()"
       (ngModelChange)="value.set($event)"
     />
@@ -28,7 +29,18 @@ const OPTIONS: MultiSelectOption[] = [
 class MultiSelectHost {
   readonly options = signal<MultiSelectOption[]>(OPTIONS);
   readonly name = signal('');
+  readonly invalid = signal(false);
   readonly value = signal<string[]>([]);
+}
+
+@Component({
+  selector: 'multiselect-host-no-cva',
+  standalone: true,
+  imports: [MultiSelectComponent],
+  template: `<ui-multiselect [options]="options()" />`,
+})
+class MultiSelectHostNoCva {
+  readonly options = signal<MultiSelectOption[]>(['Angular', 'React']);
 }
 
 describe('MultiSelectComponent', () => {
@@ -36,7 +48,9 @@ describe('MultiSelectComponent', () => {
   let host: MultiSelectHost;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [MultiSelectHost] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [MultiSelectHost, MultiSelectHostNoCva],
+    }).compileComponents();
     fixture = TestBed.createComponent(MultiSelectHost);
     host = fixture.componentInstance;
     fixture.detectChanges();
@@ -239,5 +253,199 @@ describe('MultiSelectComponent', () => {
       (d as HTMLElement).classList.contains('focus-within:ring-4'),
     );
     expect(wrapper).toBeTruthy();
+  });
+
+  it('closes on click outside via pointerdown and supports toggle button and setDisabledState', () => {
+    const toggleBtn = fixture.nativeElement.querySelector(
+      'button[aria-label="Alternar opciones"]',
+    ) as HTMLButtonElement;
+    toggleBtn.click();
+    fixture.detectChanges();
+    expect((comp() as any).isOpen()).toBe(true);
+
+    document.body.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+    fixture.detectChanges();
+    expect((comp() as any).isOpen()).toBe(false);
+
+    toggleBtn.click();
+    fixture.detectChanges();
+    expect((comp() as any).isOpen()).toBe(true);
+    toggleBtn.click();
+    fixture.detectChanges();
+    expect((comp() as any).isOpen()).toBe(false);
+
+    comp().setDisabledState(true);
+    fixture.detectChanges();
+    expect(input().disabled).toBe(true);
+  });
+
+  it('focuses the search and opens when the field is pressed', () => {
+    const field = input().closest('div') as HTMLElement;
+    field.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    expect((comp() as any).isOpen()).toBe(true);
+    expect(document.activeElement).toBe(input());
+  });
+
+  it('prevents mousedown default on chips and does not open from them', async () => {
+    host.value.set(['angular']);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const chip = fixture.nativeElement.querySelector(
+      'button[aria-label^="Quitar"]',
+    ) as HTMLButtonElement;
+    const ev = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    chip.dispatchEvent(ev);
+    fixture.detectChanges();
+    expect(ev.defaultPrevented).toBe(true);
+    expect((comp() as any).isOpen()).toBe(false);
+  });
+
+  it('opens when typing while closed', () => {
+    input().value = 're';
+    input().dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect((comp() as any).isOpen()).toBe(true);
+    expect(listboxOptions().map((o) => o.textContent?.trim())).toEqual(['React']);
+  });
+
+  it('tracks the hovered option and prevents option mousedown default', () => {
+    input().dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    const second = listboxOptions()[1];
+    second.dispatchEvent(new MouseEvent('mouseenter'));
+    fixture.detectChanges();
+    expect(input().getAttribute('aria-activedescendant')).toBe(second.id);
+
+    const ev = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    second.dispatchEvent(ev);
+    expect(ev.defaultPrevented).toBe(true);
+  });
+
+  it('closes on Enter when there is no active option', () => {
+    input().dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    fixture.detectChanges();
+    expect((comp() as any).isOpen()).toBe(false);
+
+    input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    fixture.detectChanges();
+    expect((comp() as any).isOpen()).toBe(false);
+  });
+
+  it('opens with ArrowDown from closed, navigates up, and handles empty results', () => {
+    input().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+    fixture.detectChanges();
+    expect((comp() as any).isOpen()).toBe(true);
+    expect((comp() as any).activeIndex()).toBe(-1);
+
+    input().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+    input().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+    fixture.detectChanges();
+    expect((comp() as any).activeIndex()).toBe(4);
+
+    input().value = 'zzz';
+    input().dispatchEvent(new Event('input'));
+    input().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+    fixture.detectChanges();
+    expect((comp() as any).activeIndex()).toBe(-1);
+  });
+
+  it('ignores clicks on the listbox background', () => {
+    input().dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    const listbox = document.querySelector('ul[role="listbox"]') as HTMLElement;
+    listbox.click();
+    fixture.detectChanges();
+    expect(host.value()).toEqual([]);
+    expect((comp() as any).isOpen()).toBe(true);
+  });
+
+  it('closes shortly after blur', async () => {
+    input().dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    input().dispatchEvent(new Event('blur'));
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    fixture.detectChanges();
+    expect((comp() as any).isOpen()).toBe(false);
+  });
+
+  it('closes on an outside click event', () => {
+    input().dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    fixture.detectChanges();
+    expect((comp() as any).isOpen()).toBe(false);
+  });
+
+  it('closes via overlay keydown escape events', () => {
+    input().dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect((comp() as any).isOpen()).toBe(false);
+  });
+
+  it('cleans up when the overlay is detached externally', () => {
+    input().dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    const c = comp() as any;
+    c.overlayRef.detach();
+    fixture.detectChanges();
+    expect(c.isOpen()).toBe(false);
+    expect(c.overlayRef).toBeNull();
+  });
+
+  it('guards against re-entrant close', () => {
+    input().dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    const c = comp() as any;
+    c.closing = true;
+    c.close();
+    fixture.detectChanges();
+    expect(c.isOpen()).toBe(true);
+    c.closing = false;
+  });
+
+  it('renders a chip for a selected value missing from options', async () => {
+    host.value.set(['ghost']);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const chip = fixture.nativeElement.querySelector(
+      'button[aria-label^="Quitar"]',
+    ) as HTMLButtonElement;
+    expect(chip.getAttribute('aria-label')).toBe('Quitar ghost');
+  });
+
+  it('applies invalid styling when invalid', () => {
+    host.invalid.set(true);
+    fixture.detectChanges();
+    const wrapper = input().closest('div')?.parentElement as HTMLElement;
+    expect(wrapper.className).toContain('border-danger');
+  });
+
+  it('supports string options and default CVA callbacks', () => {
+    const noCva = TestBed.createComponent(MultiSelectHostNoCva);
+    noCva.detectChanges();
+    const search = noCva.nativeElement.querySelector(
+      'input[role="combobox"]',
+    ) as HTMLInputElement;
+    search.dispatchEvent(new Event('focus'));
+    noCva.detectChanges();
+    const opts = Array.from(
+      document.querySelectorAll('ul[role="listbox"] li[role="option"]'),
+    ) as HTMLLIElement[];
+    expect(opts.map((o) => o.textContent?.trim())).toEqual(['Angular', 'React']);
+
+    opts[0].click();
+    noCva.detectChanges();
+    const chip = noCva.nativeElement.querySelector(
+      'button[aria-label^="Quitar"]',
+    ) as HTMLButtonElement;
+    expect(chip.getAttribute('aria-label')).toBe('Quitar Angular');
+    noCva.destroy();
   });
 });

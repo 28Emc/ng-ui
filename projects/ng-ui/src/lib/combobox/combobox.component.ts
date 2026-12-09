@@ -2,6 +2,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  HostListener,
   TemplateRef,
   ViewContainerRef,
   computed,
@@ -70,7 +71,7 @@ let uidCounter = 0;
           [disabled]="disabled() || formDisabled()"
           [attr.aria-label]="'Alternar opciones'"
           (click)="toggle()"
-          class="-mr-1 shrink-0 rounded-md p-1 text-muted transition-colors duration-150 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50"
+          class="-mr-1 shrink-0 cursor-pointer rounded-md p-1 text-muted transition-colors duration-150 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50"
         >
           <svg lucideChevronDown [size]="16" [strokeWidth]="2" [class]="chevronClasses()" />
         </button>
@@ -166,6 +167,19 @@ export class ComboboxComponent implements ControlValueAccessor {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.close());
+  }
+
+  @HostListener('document:pointerdown', ['$event'])
+  @HostListener('document:click', ['$event'])
+  onDocumentPointerOrClick(event: Event): void {
+    if (!this.isOpen()) return;
+    const target = event.target as Node | null;
+    if (
+      !this.elementRef.nativeElement.contains(target) &&
+      !this.overlayRef?.overlayElement.contains(target)
+    ) {
+      this.close();
+    }
   }
 
   writeValue(value: string | null): void {

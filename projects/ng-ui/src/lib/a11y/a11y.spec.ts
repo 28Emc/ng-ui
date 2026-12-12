@@ -48,6 +48,7 @@ import { TagInputComponent } from '../taginput/taginput.component';
 import { RatingComponent } from '../rating/rating.component';
 import { SliderComponent } from '../slider/slider.component';
 import { RangeSliderComponent } from '../range-slider/range-slider.component';
+import { AlertComponent } from '../alert/alert.component';
 
 interface A11yViolation {
   id: string;
@@ -462,6 +463,15 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
     readonly range: [number, number] = [30, 70];
   }
 
+  @Component({
+    standalone: true,
+    imports: [AlertComponent],
+    template: `<ui-alert variant="warning" title="Revisa la información" [dismissible]="true">
+      <p>La sesión expira en 5 minutos.</p>
+    </ui-alert>`,
+  })
+  class AlertHost {}
+
   /* ---------------------------------- tests ---------------------------------- */
 
   it('modal has no violations', async () => {
@@ -626,5 +636,9 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
 
   it('range-slider has no violations', async () => {
     await expectClean(createHost(RangeSliderHost).nativeElement, 'ui-range-slider');
+  });
+
+  it('alert has no violations', async () => {
+    await expectClean(createHost(AlertHost).nativeElement, 'ui-alert');
   });
 });

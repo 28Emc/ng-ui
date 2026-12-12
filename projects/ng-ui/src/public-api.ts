@@ -68,6 +68,7 @@ export * from './lib/table/table.component';
 export * from './lib/rating/rating.component';
 export * from './lib/slider/slider.component';
 export * from './lib/range-slider/range-slider.component';
+export * from './lib/alert/alert.component';
 export * from './lib/pagination/pagination.component';
 export * from './lib/combobox/combobox.component';
 export * from './lib/multiselect/multiselect.component';

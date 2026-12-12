@@ -1,0 +1,41 @@
+import { Meta, Canvas, Controls, Source } from '@storybook/addon-docs/blocks';
+import * as AlertStories from './alert.stories';
+
+<Meta of={AlertStories} />
+
+# Alert
+
+Aviso persistente dentro del flujo de la página. A diferencia de `ui-toast`, no desaparece solo:
+queda visible hasta que la persona lo cierra o el flujo cambia. Reutiliza los pares de color de
+`ui-badge` y resuelve la etiqueta del botón de cierre desde `LocaleService` (`close`).
+
+<Canvas of={AlertStories.Info} />
+<Controls of={AlertStories.Info} />
+
+## Variantes
+
+<Canvas of={AlertStories.Success} />
+<Canvas of={AlertStories.Warning} />
+<Canvas of={AlertStories.Danger} />
+
+## Cierre
+
+<Canvas of={AlertStories.Dismissible} />
+
+La región se anuncia una sola vez: `info` y `success` usan `role="status"` (cortés) y `warning`
+y `danger` usan `role="alert"` (asertivo). El ícono es decorativo (`aria-hidden`), así que el
+lector de pantalla no lo duplica.
+
+## Uso
+
+<Source
+  code={`<ui-alert variant="warning" title="Revisa la información" [dismissible]="true" (dismissed)="onDismiss()">
+  <p>La sesión expira en 5 minutos.</p>
+</ui-alert>`}
+  language="html"
+/>
+
+<Tip>
+  Si el aviso debe leerse al aparecer sin que la persona navegue hasta él, monta el `ui-alert`
+  después de que ocurra el evento. Para notificaciones efímeras usa `ToastService`.
+</Tip>

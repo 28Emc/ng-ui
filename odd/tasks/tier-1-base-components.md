@@ -19,7 +19,7 @@ Branch: `feature/tier-1-base-components` · Delivery: work-unit commits on the f
 
 - [x] **T1** — `ui-slider` (S1, S2, S8, S9). Route: inline.
 - [x] **T2** — `ui-range-slider` (S1, S2, S8, S9). Route: inline.
-- [ ] **T3** — `ui-alert` (S1, S3, S8, S9). Route: inline.
+- [x] **T3** — `ui-alert` (S1, S3, S8, S9). Route: inline.
 - [ ] **T4** — `ui-divider` (S1, S4, S8, S9). Route: inline.
 - [ ] **T5** — `ui-chip` (S1, S5, S8, S9). Route: inline.
 - [ ] **T6** — `ui-kbd` (S1, S6, S8, S9). Route: inline.
@@ -71,3 +71,15 @@ Findings while writing tests:
 Evidence: `range-slider.component.spec.ts` 12/12 pass; combined range + `a11y.spec.ts` run 50/50 pass (range host clean); `pnpm lint` pass; `pnpm format:check` pass; `pnpm build` exit 0 with `styles.css` unchanged.
 
 Risk: none — new additive component plus two additive locale keys; no existing behavior touched, `styles.css` byte-stable.
+
+### L6 — T3 `ui-alert`
+
+Files: `alert/alert.component.ts`, `.component.spec.ts`, `.stories.ts`, `.docs.mdx`, `public-api.ts`, `a11y/a11y.spec.ts`.
+
+Design: single live region per alert — `role="status"` for `info`/`success` and `role="alert"` for `warning`/`danger`; the icon is `aria-hidden`, so nothing is nested. Reuses the badge semantic color pairs (`*-strong`, `*/10`) plus `border-*/30` tints; close label resolves from `LocaleService.translate('close')` unless `closeLabel` overrides it; `dismissed` is a `void` output and the internal `closed` signal removes the region from the DOM.
+
+First component that adds genuinely new Tailwind utilities (`border-info/30`, `border-success/30`, `border-warning/30`, `border-danger/30`, `bg-warning/10`, `hover:bg-fg/5`), so `pnpm build` regenerated `styles.css` — confirmed all six tokens are present in the artifact and committed with the component.
+
+Evidence: `alert.component.spec.ts` 8/8 pass; alert + `a11y.spec.ts` 47/47 pass (alert host clean); `pnpm lint` pass; `pnpm format:check` pass; `pnpm build` exit 0 with the expected additive `styles.css` update.
+
+Risk: item 3 (additive changes to the published `styles.css` surface) — mitigated because the change only adds classes the new component requires; no existing class or variable is removed.

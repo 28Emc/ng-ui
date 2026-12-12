@@ -1,14 +1,26 @@
-@import 'tailwindcss';
+﻿@import 'tailwindcss' source(none);
 @import '@angular/cdk/overlay-prebuilt.css';
 @custom-variant dark (&:where(.dark, .dark *));
 @custom-variant density-compact (&:where([data-density='compact'], [data-density='compact'] *));
 @custom-variant density-spacious (&:where([data-density='spacious'], [data-density='spacious'] *));
 
+/*
+ * Only library source decides what `styles.css` contains. Automatic source
+ * detection is disabled so prose (docs/, README, story descriptions) can never
+ * change the published stylesheet.
+ */
 @source "../..";
-@source "../../../..";
-@source "projects/**/*.ts";
 
-@theme {
+/*
+ * Public utilities that no library component happens to use. They shipped in
+ * earlier releases, so they must keep shipping; safelisting keeps them here
+ * instead of relying on documentation text to pull them in.
+ */
+@source inline(
+  "backdrop-filter bg-app bg-slate-900 font-bold glass group group-hover:opacity-100 p-5 text-3xl text-black text-brand-gradient bg-brand-100 bg-brand-200 bg-brand-900 text-brand-800 border-collapse contents static transition"
+);
+
+@theme static {
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --color-brand-50: #e8f7f4;
@@ -175,7 +187,7 @@
   color: transparent;
 }
 
-@theme inline {
+@theme static inline {
   --color-app: var(--app-bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);

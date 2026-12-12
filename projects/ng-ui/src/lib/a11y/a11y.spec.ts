@@ -47,6 +47,7 @@ import { SkipLinkComponent } from '../feedback/skip-link.component';
 import { TagInputComponent } from '../taginput/taginput.component';
 import { RatingComponent } from '../rating/rating.component';
 import { SliderComponent } from '../slider/slider.component';
+import { RangeSliderComponent } from '../range-slider/range-slider.component';
 
 interface A11yViolation {
   id: string;
@@ -452,6 +453,15 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
   })
   class SliderHost {}
 
+  @Component({
+    standalone: true,
+    imports: [RangeSliderComponent],
+    template: `<ui-range-slider [value]="range" ariaLabel="Rango de precio" />`,
+  })
+  class RangeSliderHost {
+    readonly range: [number, number] = [30, 70];
+  }
+
   /* ---------------------------------- tests ---------------------------------- */
 
   it('modal has no violations', async () => {
@@ -612,5 +622,9 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
 
   it('slider has no violations', async () => {
     await expectClean(createHost(SliderHost).nativeElement, 'ui-slider');
+  });
+
+  it('range-slider has no violations', async () => {
+    await expectClean(createHost(RangeSliderHost).nativeElement, 'ui-range-slider');
   });
 });

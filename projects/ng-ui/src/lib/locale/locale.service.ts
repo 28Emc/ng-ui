@@ -13,7 +13,9 @@ export type UiStringKey =
   | 'clear'
   | 'years'
   | 'close'
-  | 'skipToContent';
+  | 'skipToContent'
+  | 'rangeStart'
+  | 'rangeEnd';
 
 const DEFAULT_LOCALE = 'es-PE';
 const MONDAY_2026 = new Date(2026, 7, 3);
@@ -49,6 +51,8 @@ const UI_STRINGS: Record<string, Partial<Record<UiStringKey, string>>> = {
     years: 'Años',
     close: 'Cerrar',
     skipToContent: 'Saltar al contenido',
+    rangeStart: 'Valor mínimo',
+    rangeEnd: 'Valor máximo',
   },
   en: {
     selectDate: 'Select date',
@@ -63,6 +67,8 @@ const UI_STRINGS: Record<string, Partial<Record<UiStringKey, string>>> = {
     years: 'Years',
     close: 'Close',
     skipToContent: 'Skip to content',
+    rangeStart: 'Minimum value',
+    rangeEnd: 'Maximum value',
   },
 };
 

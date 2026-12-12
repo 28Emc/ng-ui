@@ -18,7 +18,7 @@ Branch: `feature/tier-1-base-components` · Delivery: work-unit commits on the f
 ## Tasks
 
 - [x] **T1** — `ui-slider` (S1, S2, S8, S9). Route: inline.
-- [ ] **T2** — `ui-range-slider` (S1, S2, S8, S9). Route: inline.
+- [x] **T2** — `ui-range-slider` (S1, S2, S8, S9). Route: inline.
 - [ ] **T3** — `ui-alert` (S1, S3, S8, S9). Route: inline.
 - [ ] **T4** — `ui-divider` (S1, S4, S8, S9). Route: inline.
 - [ ] **T5** — `ui-chip` (S1, S5, S8, S9). Route: inline.
@@ -48,9 +48,26 @@ Files: `slider/slider.component.ts`, `slider.component.spec.ts`, `slider.stories
 Design: native `<input type="range">` so keyboard/step/role come from the platform; custom component CSS targets the track/thumb pseudo-elements with theme variables (`--color-brand-500`, `--color-surface-2`, `--color-default`) — no hex. `model()` + full `ControlValueAccessor`; `writeValue()` clamps to `[min,max]`; `FIELD_CONTEXT` drives `aria-describedby/required/invalid`.
 
 Two defects caught before commit:
+
 - CSS specificity: `.is-sm/.is-md/.is-lg/.is-invalid` (0,1,0) lost to `input[type='range']` (0,1,1), so sizes and the danger track silently never applied. Fixed by scoping those rules as `input[type='range'].is-*`.
 - The spec initially asserted one-way `[ngModel]` re-pushing a later model change; Angular only pushes the initial model and user-driven changes into a custom CVA, so the progress test was rewritten to drive `writeValue()` and min/max via inputs.
 
 Evidence: `slider.component.spec.ts` 10/10 pass; `a11y.spec.ts` 37/37 pass (slider host clean); `pnpm lint` pass; `pnpm format:check` pass; `pnpm build` exit 0 with `styles.css` unchanged (no new Tailwind class shipped); `pnpm test:coverage` 69 files / 828 tests passed, statements 95.78 / branches 91.34 / functions 92.48 / lines 97.02 against floors 89/90/77/90.
 
 Risk: none — new additive component, no existing behavior touched, `styles.css` byte-stable.
+
+### L5 — T2 `ui-range-slider`
+
+Files: `range-slider/range-slider.component.ts`, `.component.spec.ts`, `.stories.ts`, `.docs.mdx`, `public-api.ts`, `a11y/a11y.spec.ts`, and `locale/locale.service.ts` (`rangeStart` / `rangeEnd` keys, es + en).
+
+Design: two overlaid native `<input type="range">` inputs (thumb-only pointer events) over a custom track/fill, so each thumb keeps native keyboard, `step` and `slider` role. Value is a `[start, end]` tuple via `model()` + CVA; `writeValue()` normalizes order and clamps to `[min,max]`; each thumb clamps against the other; the fill's `left`/`right` are percentages of the range. Aria strings resolve from `LocaleService` unless `startLabel`/`endLabel` override them.
+
+Findings while writing tests:
+
+- The test environment injects `LOCALE_ID=en-US`, so `LocaleService.translate` returns English here; the spec compares against `LocaleService.translate(...)` instead of hardcoding Spanish.
+- jsdom serializes `left: 30.00%` as `30%`, so percentage assertions parse with `parseFloat` + `toBeCloseTo`.
+- `aria-invalid` moved off the `role="group"` wrapper onto the two native inputs (the real form controls); the wrapper keeps the visual `is-invalid` class.
+
+Evidence: `range-slider.component.spec.ts` 12/12 pass; combined range + `a11y.spec.ts` run 50/50 pass (range host clean); `pnpm lint` pass; `pnpm format:check` pass; `pnpm build` exit 0 with `styles.css` unchanged.
+
+Risk: none — new additive component plus two additive locale keys; no existing behavior touched, `styles.css` byte-stable.

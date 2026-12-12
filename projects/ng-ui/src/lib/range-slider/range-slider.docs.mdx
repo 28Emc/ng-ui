@@ -1,0 +1,46 @@
+import { Meta, Canvas, Controls, Source } from '@storybook/addon-docs/blocks';
+import * as RangeSliderStories from './range-slider.stories';
+
+<Meta of={RangeSliderStories} />
+
+# Range Slider
+
+Selector de un intervalo numérico con dos pulgares (inicio y fin). Se apoya en dos
+`<input type="range">` nativos superpuestos, por lo que cada pulgar conserva el teclado,
+el `step` y el rol `slider` del navegador. El riel dibuja la parte recorrida en `brand-500`.
+
+<Canvas of={RangeSliderStories.Default} />
+<Controls of={RangeSliderStories.Default} />
+
+## Tamaños
+
+<Canvas of={RangeSliderStories.Sizes} />
+
+## Estados
+
+<Canvas of={RangeSliderStories.Invalid} />
+<Canvas of={RangeSliderStories.Disabled} />
+
+## Uso
+
+<Source
+  code={`<ui-range-slider
+  [value]="[minPrice, maxPrice]"
+  [min]="0"
+  [max]="1000"
+  [step]="10"
+  ariaLabel="Rango de precio"
+  (valueChange)="onRangeChange($event)"
+/>`}
+  language="html"
+/>
+
+El valor es una tupla `[inicio, fin]`. `writeValue()` normaliza el orden y recorta al rango
+`[min, max]`, y cada pulgar se limita contra el otro: el inicio nunca supera al fin ni al revés.
+Los pulgares reciben sus etiquetas accesibles desde `LocaleService` (`rangeStart` / `rangeEnd`),
+sobreescribibles con `startLabel` y `endLabel`.
+
+<Tip>
+  Como `ControlValueAccessor`, funciona con `ngModel` y formularios reactivos. Al no permitir clics
+  en el riel vacío, el ajuste se hace arrastrando un pulgar o con las flechas del teclado.
+</Tip>

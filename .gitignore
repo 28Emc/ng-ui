@@ -12,6 +12,15 @@ npm-debug.log
 yarn-error.log
 pnpm-debug.log
 
+# Any stray log file (Chromium/Storybook/Playwright noise)
+*.log
+
+# Test artifacts
+/test-results
+/playwright-report
+/blob-report
+__screenshots__/
+
 # Storybook
 /storybook-static
 /documentation.json

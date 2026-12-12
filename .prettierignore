@@ -3,8 +3,11 @@ dist
 .angular
 out-tsc
 storybook-static
+coverage
+test-results
+playwright-report
+.atl
 pnpm-lock.yaml
 CHANGELOG.md
-docs
 projects/ng-ui/styles.css
 documentation.json

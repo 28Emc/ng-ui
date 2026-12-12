@@ -46,6 +46,7 @@ import { SpinnerComponent } from '../feedback/spinner.component';
 import { SkipLinkComponent } from '../feedback/skip-link.component';
 import { TagInputComponent } from '../taginput/taginput.component';
 import { RatingComponent } from '../rating/rating.component';
+import { SliderComponent } from '../slider/slider.component';
 
 interface A11yViolation {
   id: string;
@@ -444,6 +445,13 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
   })
   class RatingHost {}
 
+  @Component({
+    standalone: true,
+    imports: [SliderComponent],
+    template: `<ui-slider ariaLabel="Volumen" [value]="30" [min]="0" [max]="100" />`,
+  })
+  class SliderHost {}
+
   /* ---------------------------------- tests ---------------------------------- */
 
   it('modal has no violations', async () => {
@@ -600,5 +608,9 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
 
   it('rating has no violations', async () => {
     await expectClean(createHost(RatingHost).nativeElement, 'ui-rating');
+  });
+
+  it('slider has no violations', async () => {
+    await expectClean(createHost(SliderHost).nativeElement, 'ui-slider');
   });
 });

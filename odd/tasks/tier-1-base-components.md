@@ -1,0 +1,56 @@
+# Tier 1 base components
+
+Objective: fill the six base holes in the catalog (slider/range-slider, alert, divider, chip, kbd, link) so composition stops being duplicated by consumers.
+Branch: `feature/tier-1-base-components` · Delivery: work-unit commits on the feature branch · Runner: `pnpm exec ng test ng-ui`
+
+## Specs
+
+- **S1** — Scope is the Tier 1 map in `docs/FUTURE_IMPLEMENTATIONS.md` §3 plus `ui-range-slider` from item 1. Authorized by: "Ok, prosigamos entonces." and "El elemento nro. 8 no se realizará de momento. El resto si hay que mapearlo."
+- **S2** — `ui-slider`: a numeric single-value control with `min`/`max`/`step`, form-control support, keyboard operation from the native range input, field-context wiring (`aria-describedby`, `aria-invalid`, `aria-required`), `sm | md | lg` sizes, and a visible filled track plus focus ring in both themes. No hardcoded colors: tokens only.
+- **S3** — `ui-alert`: persistent in-page feedback for `info | success | warning | danger`, optional title, dismissible with an accessible close label, `role` announced once (no nested live regions), icon per variant. Reuses `ui-badge` color pairs and `LocaleService` for the close label.
+- **S4** — `ui-divider`: horizontal/vertical separator with optional centered label; replaces the hand-rolled `h-px bg-border-default` and `border-t border-default` markup in `context-menu` and `menu-divider`.
+- **S5** — `ui-chip`: presentational chip (removable, optional icon, selectable) that `taginput` and `multiselect` can adopt, removing the duplicated `inline-flex items-center gap-1 rounded-md bg-brand-500/10 ...` markup.
+- **S6** — `ui-kbd`: inline keyboard key token, with a group container for combinations.
+- **S7** — `ui-link`: anchor-based link with `routerLink` support, external-link affordance, variants, and focus ring. Uses `<a>`, never a button.
+- **S8** — Every component ships `<name>.component.ts`, `.component.spec.ts`, `.stories.ts`, `.docs.mdx`, an export in `public-api.ts`, and a host in `a11y/a11y.spec.ts` when interactive. New user-visible strings go through `LocaleService`.
+- **S9** — No existing behavior regresses: `lint`, `format:check`, `build`, and `test:coverage` stay green and coverage stays above the `angular.json` floor (statements 89 / branches 90 / functions 77 / lines 90).
+
+## Tasks
+
+- [x] **T1** — `ui-slider` (S1, S2, S8, S9). Route: inline.
+- [ ] **T2** — `ui-range-slider` (S1, S2, S8, S9). Route: inline.
+- [ ] **T3** — `ui-alert` (S1, S3, S8, S9). Route: inline.
+- [ ] **T4** — `ui-divider` (S1, S4, S8, S9). Route: inline.
+- [ ] **T5** — `ui-chip` (S1, S5, S8, S9). Route: inline.
+- [ ] **T6** — `ui-kbd` (S1, S6, S8, S9). Route: inline.
+- [ ] **T7** — `ui-link` (S1, S7, S8, S9). Route: inline.
+- [ ] **T8** — Adopt the new primitives in `context-menu`, `menu-divider`, `taginput` and `multiselect` (S4, S5). Route: inline.
+- [ ] **T9** — Verify the whole branch: lint, format:check, build, test:coverage (S9). Route: inline.
+
+## Log
+
+### L1
+
+"Ok, prosigamos entonces. Recuerda aplicar gitflow en ingles para mantener ordenados los cambios."
+
+### L2
+
+Gitflow applied: work happens on `feature/tier-1-base-components`, commits in English Conventional Commits. `main` stays at the docs-sync state.
+
+### L3
+
+Existing conventions read before writing: `button.component.ts` (variants, sizes, density, focus ring), `input.component.ts` + `field-base.ts` + `field-context.token.ts` (CVA, field wiring), `rating.component.ts` (model + CVA, keyboard), `badge.component.ts` (semantic color pairs), `locale.service.ts` (`UiStringKey`), `a11y.spec.ts` (host + `expectClean` pattern), `button.stories.ts` / `button.docs.mdx` (Spanish docs prose, English identifiers).
+
+### L4 — T1 `ui-slider`
+
+Files: `slider/slider.component.ts`, `slider.component.spec.ts`, `slider.stories.ts`, `slider.docs.mdx`, `public-api.ts`, `a11y/a11y.spec.ts`.
+
+Design: native `<input type="range">` so keyboard/step/role come from the platform; custom component CSS targets the track/thumb pseudo-elements with theme variables (`--color-brand-500`, `--color-surface-2`, `--color-default`) — no hex. `model()` + full `ControlValueAccessor`; `writeValue()` clamps to `[min,max]`; `FIELD_CONTEXT` drives `aria-describedby/required/invalid`.
+
+Two defects caught before commit:
+- CSS specificity: `.is-sm/.is-md/.is-lg/.is-invalid` (0,1,0) lost to `input[type='range']` (0,1,1), so sizes and the danger track silently never applied. Fixed by scoping those rules as `input[type='range'].is-*`.
+- The spec initially asserted one-way `[ngModel]` re-pushing a later model change; Angular only pushes the initial model and user-driven changes into a custom CVA, so the progress test was rewritten to drive `writeValue()` and min/max via inputs.
+
+Evidence: `slider.component.spec.ts` 10/10 pass; `a11y.spec.ts` 37/37 pass (slider host clean); `pnpm lint` pass; `pnpm format:check` pass; `pnpm build` exit 0 with `styles.css` unchanged (no new Tailwind class shipped); `pnpm test:coverage` 69 files / 828 tests passed, statements 95.78 / branches 91.34 / functions 92.48 / lines 97.02 against floors 89/90/77/90.
+
+Risk: none — new additive component, no existing behavior touched, `styles.css` byte-stable.

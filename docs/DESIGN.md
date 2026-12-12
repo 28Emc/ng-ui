@@ -1,216 +1,92 @@
-# Timely Forms AI — Design System
+# Design system — @emc-dev/ng-ui
 
-> Extraído del código fuente real (`src/index.css`, `src/components/ui/*`, `src/layouts/*`).
-> Framework-agnostic por diseño: los tokens viven en **CSS puro** (Tailwind v4 `@theme` +
-> custom properties), no en JS/JSX. Eso significa que este sistema se traslada a Angular
-> (o cualquier otro framework) sin reescribir un solo valor — solo cambia la capa de
-> componentes que consume las clases.
+How the library looks, what tokens exist, and the rules that keep new components consistent with the rest.
 
----
+> **Single source of truth for values:** [`projects/ng-ui/src/lib/styles/theme.css`](../projects/ng-ui/src/lib/styles/theme.css).
+> This document names and explains the tokens; it never copies their values. Duplicated values rot, token names do not.
 
-## 1. Filosofía
+## 1. Philosophy
 
-- **Base neutra + acento teal.** Superficies en blanco/gris muy claro (o casi negro en
-  dark mode) con un único color de marca que hace todo el trabajo de jerarquía visual.
-- **Tokens semánticos, no literales.** Los componentes nunca usan `bg-white` o `text-black`
-  directo — usan `bg-surface`, `text-fg`, `text-muted`, que cambian de valor entre light/dark
-  sin tocar ningún componente.
-- **Micro-interacción constante.** Casi todo tiene una transición corta (150–300ms) y un
-  `active:scale-[.98]` o `hover:-translate-y-0.5`. Nada es estático.
-- **Radios grandes y sombras suaves.** `rounded-xl`/`rounded-2xl` en casi todo, sombras
-  difusas de baja opacidad en vez de bordes duros.
+- **Tokens first, no raw values.** A component that hardcodes a hex color, a `px` radius or an arbitrary duration is a defect, not a style choice. Use the token utilities (`text-fg`, `bg-surface`, `border-default`, `rounded-xl`, `shadow-pop`).
+- **Two layers.** Primitive values (`--brand-500`, `--success`) feed semantic aliases (`--color-brand-500`, `--color-success`). Components consume the **semantic** layer and the Tailwind utilities generated from it.
+- **Every state is designed.** Default, hover, focus-visible, active, disabled, invalid, loading and empty are part of the component contract. A component shipped without them is half a component.
+- **Light and dark are equals.** No component may be designed in one mode and patched in the other. Every new token needs both values.
+- **Accessibility is the floor.** WCAG 2.1 AA is enforced by axe-core in the test suite, not reviewed by eye.
 
----
+## 2. Token families
 
-## 2. Design Tokens
+Values live in `theme.css` under `@theme`. The families below are the stable, public surface:
 
-### 2.1 Color — escala de marca (teal)
+| Family             | Tokens                                                                                                                                    | Use for                                                                                                                                    |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Brand scale**    | `--color-brand-50` … `--color-brand-900`                                                                                                  | Primary actions, active states, focus rings, links                                                                                         |
+| **Semantic color** | `--color-success`, `--color-warning`, `--color-danger`, `--color-info` (+ `-strong` variants)                                             | Status meaning. `-strong` is the AA-safe text/solid variant                                                                                |
+| **Neutrals**       | `--color-fg`, `--color-muted`, `--color-muted-strong`, `--color-surface`, `--color-surface-2`, `--color-app`, `--color-default` (borders) | Text hierarchy, surfaces, borders                                                                                                          |
+| **Accents**        | `--color-accent-blue`, `--color-accent-gold`, `--color-accent-coral`, `--color-accent-purple`                                             | Categorical highlights (charts, avatars, tags) — never for status                                                                          |
+| **Typography**     | `--font-sans`, `--text-display-lg/md/sm`, `--text-heading-lg/md/sm`, `--text-body-lg`, `--text-body`, `--text-caption`, `--text-code`     | Every text size in the library. Line-heights and letter-spacing travel with the token                                                      |
+| **Radius**         | `--radius-xl` (default), `--radius-2xl` (large containers)                                                                                | `rounded-xl` everywhere, `rounded-2xl` only for large container surfaces (cards, modals, carousel, empty state, file upload, form section) |
+| **Elevation**      | `--shadow-soft`, `--shadow-card`, `--shadow-pop`                                                                                          | `pop` is reserved for floating layers (overlay, dropdown, popover)                                                                         |
+| **Motion**         | `--duration-fast`, `--duration-normal`, `--duration-slow`, `--ease-standard`, `--ease-emphasized`, `--ease-out-expo`                      | All transitions. No ad-hoc `transition: all 200ms`                                                                                         |
+| **Animation**      | `--animate-fade-in`, `--animate-scale-in`, `--animate-slide-in-right`, `--animate-slide-up`, `--animate-pop`, `--animate-indeterminate`   | Entrance and indeterminate progress                                                                                                        |
+| **Containers**     | `--container-narrow`, `--container-wide`                                                                                                  | Page and section widths                                                                                                                    |
 
-| Token                     | Hex                   | Uso típico                                  |
-| ------------------------- | --------------------- | ------------------------------------------- |
-| `brand-50`                | `#e8f7f4`             | fondos sutiles (hover, badges)              |
-| `brand-100`               | `#c7ece5`             | fondos sutiles dark-adjacent                |
-| `brand-200`               | `#95dccd`             | bordes en variante `outline`                |
-| `brand-300`               | `#5cc8b4`             | bordes en variante `outline`                |
-| `brand-400`               | `#32b49f`             | focus ring, gradiente (extremo claro)       |
-| `brand-500`               | `#15a18b`             | ring de foco, selección de texto            |
-| `brand-600`               | `#0c8b7c`             | texto de acento, gradiente (extremo oscuro) |
-| `brand-700`               | `#0b7064`             | texto sobre fondos claros                   |
-| `brand-800` / `brand-900` | `#0c5a51` / `#0c4a43` | fondos oscuros en dark mode                 |
+## 3. Naming rules
 
-**Gradiente de marca** (para CTAs primarios): `linear-gradient(145deg, #32b49f 0%, #0c8b7c 100%)`
+- **Selector:** components `ui-kebab-case` (`ui-date-picker`), directives `uiCamelCase` (`uiTooltip`). Enforced by ESLint; relaxed only in `*.spec.ts` and `*.stories.ts`.
+- **Inputs:** one word when unambiguous (`size`, `variant`, `disabled`); `ui-` prefix is never repeated inside an input name.
+- **Variants:** `primary | secondary | ghost | danger | outline | subtle` for actions; `success | warning | danger | info | neutral` for status. Do not invent a third vocabulary per component.
+- **Sizes:** `sm | md | lg`, and `icon | icon-sm` for icon-only controls. `md` is always the default.
+- **Density:** `data-density="compact" | "spacious"` on `ui-button` and `ui-input`; no attribute (or any other value) means the comfortable default.
 
-**Acentos decorativos** (para gráficos/analíticas, no para UI de acción):
-`accent-gold #bfa23a` · `accent-coral #c2706a` · `accent-purple #7e6cc0` · `accent-blue #6f86c9`
+## 4. Layout and responsiveness
 
-### 2.2 Color — semántico (light / dark)
+- Components never set their own outer margins. Spacing belongs to the consumer (`gap-*`, `space-y-*`) or to layout components (`ui-form-section`, `ui-card`, `ui-sidebar`).
+- Responsive behavior uses **container queries**, not viewport breakpoints, on components that live inside changing containers: `ui-card` and `ui-table` today. A table inside a narrow panel must adapt to the panel, not to the window.
+- Overlay surfaces (modal, drawer, dropdown, popover) use `@angular/cdk/overlay` with `--shadow-pop` and one entrance animation. No manual portals, no `position: fixed` hand-rolling.
 
-| Token         | Light     | Dark      |
-| ------------- | --------- | --------- |
-| `--app-bg`    | `#ffffff` | `#0a0c12` |
-| `--surface`   | `#ffffff` | `#12151d` |
-| `--surface-2` | `#f8fafc` | `#171b25` |
-| `--border`    | `#e8ebf0` | `#232936` |
-| `--fg`        | `#0f172a` | `#e9edf4` |
-| `--fg-muted`  | `#64748b` | `#8a93a6` |
+## 5. Accessibility rules
 
-El dark mode se activa con una clase `.dark` en `<html>` — no con `prefers-color-scheme`,
-así que es 100% controlable por el usuario (toggle manual).
+Non-negotiable for new work, verified by `projects/ng-ui/src/lib/a11y/a11y.spec.ts` (axe-core, WCAG 2.1 A/AA). Legacy violations that still exist are listed in [`FUTURE_IMPLEMENTATIONS.md`](./FUTURE_IMPLEMENTATIONS.md) §4, not hidden here:
 
-### 2.3 Tipografía
+1. Every interactive element is reachable and operable by keyboard, with a visible `focus-visible` ring.
+2. Every icon-only control has an accessible name via `aria-label` or `ui-screen-reader-only` — never via `title`.
+3. Decorative Lucide icons carry `aria-hidden="true"`.
+4. IDs referenced by `aria-labelledby` / `aria-describedby` are generated deterministically, never `Math.random()`.
+5. Overlays trap focus, close on `Escape`, and restore focus to the trigger.
+6. Dynamic announcements (toast, async result, field error) live in an `aria-live` region.
+7. Contrast: body text ≥ 4.5:1, large text ≥ 3:1, UI borders ≥ 3:1, in **both** themes. Use the `-strong` variants when a base token fails.
+8. Every user-visible string goes through `LocaleService` (`UiStringKey`), never hardcoded in a template.
 
-- **Familia:** `Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif`
-- **Escala observada:** `text-xs` (11–12px, metadatos) → `text-sm` (cuerpo/UI, el tamaño
-  dominante) → `text-base` (botones `lg`) → `text-lg` (títulos de modal/drawer) →
-  `text-3xl font-bold tracking-tight` (métricas grandes en `StatCard`)
-- **Pesos:** `font-medium` para labels y botones, `font-semibold` para títulos y nombres,
-  `font-bold` solo para números destacados
+## 6. Component catalog
 
-### 2.4 Espaciado y radios
+Verified against `projects/ng-ui/src/public-api.ts`. A component not exported there is not part of the package.
 
-- Radio estándar de tarjetas/inputs: `rounded-xl` (14px) y `rounded-2xl` (18px) — definidos
-  como tokens propios `--radius-xl` / `--radius-2xl`, no los valores por defecto de Tailwind.
-- Padding interno recurrente: `p-5` (cards, modales, drawers), `px-3.5 py-2.5` (inputs),
-  `px-4`/`h-10` (botón `md`)
-- Alturas de controles: `h-8` (sm) / `h-10` (md, default) / `h-12` (lg) — consistente entre
-  botones e inputs
+| Category         | Components                                                                                                                                                                                                                                                                              |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Actions**      | `ui-button`, `ui-copy-to-clipboard-button`                                                                                                                                                                                                                                              |
+| **Form inputs**  | `ui-input`, `ui-textarea`, `ui-select`, `ui-masked-input`, `ui-combobox`, `ui-multiselect`, `ui-taginput`, `ui-datepicker`, `ui-timepicker`, `ui-daterangepicker`, `ui-otp-input`, `ui-password-strength-meter`, `ui-checkbox`, `ui-radio` / `ui-radio-group`, `ui-switch`, `ui-rating` |
+| **Form layout**  | `ui-field`, `ui-label`, `ui-field-error`, `ui-form-section`, `FieldBase`                                                                                                                                                                                                                |
+| **Navigation**   | `ui-breadcrumb`, `ui-sidebar`, `ui-pagination`, `ui-tabs` / `ui-tab`, `ui-stepper`, `ui-tree-view`, `ui-accordion` / `ui-accordion-item`                                                                                                                                                |
+| **Overlays**     | `ui-modal`, `ui-confirm-modal`, `ui-drawer`, `ui-popover`, `ui-dropdown` / `ui-menu-item` / `ui-menu-divider`, `ui-tooltip`, `ui-context-menu`                                                                                                                                          |
+| **Feedback**     | `ui-toast` / `ToastService`, `ui-spinner`, `ui-skeleton`, `ui-page-loader`, `ui-empty-state`, `ui-badge`, `ui-progress`, `ui-skip-link`                                                                                                                                                 |
+| **Data display** | `ui-card` / `ui-card-header` / `ui-card-body`, `ui-stat-card`, `ui-expandable-card`, `ui-table`, `ui-infinite-scroll-table`, `ui-virtual-scroll-list`, `ui-drag-drop-list`, `ui-avatar` / `ui-avatar-group`, `ui-carousel`, `ui-image`, `ui-file-upload`                                |
+| **Utilities**    | `ui-screen-reader-only`, `ui-theme-switcher` / `ThemeService`, `LocaleService`, `cn`, focus utilities                                                                                                                                                                                   |
+| **Icons**        | `ui-icon`                                                                                                                                                                                                                                                                               |
 
-### 2.5 Sombras
+## 7. Composition patterns
 
-| Token         | Valor                                                                | Uso                                               |
-| ------------- | -------------------------------------------------------------------- | ------------------------------------------------- |
-| `shadow-soft` | `0 1px 2px rgba(16,24,40,.04), 0 4px 16px rgba(16,24,40,.01)`        | estado default de cards/botones primarios         |
-| `shadow-card` | `0 1px 3px rgba(16,24,40,.05), 0 12px 32px -12px rgba(16,24,40,.12)` | hover de cards                                    |
-| `shadow-pop`  | `0 12px 40px -8px rgba(16,24,40,.22)`                                | modales, drawers, dropdowns (elementos flotantes) |
+- **Field stack:** `ui-field` > `ui-label` + control + `ui-field-error`. Never build a label/error pair by hand.
+- **Form page:** `ui-form-section` per group, controls inside, one submit action at the end.
+- **List with states:** `ui-empty-state` for empty, `ui-skeleton` for loading, `ui-infinite-scroll-table` or `ui-virtual-scroll-list` for volume.
+- **Destructive action:** `ui-confirm-modal`, never a bare `ui-modal` with hand-written buttons.
+- **Feedback loop:** `ui-toast` for transient confirmation, `ui-badge` for persistent status. Do not use a toast for an error the user must act on — that belongs in the form (`ui-field-error`) or an inline `ui-empty-state`.
 
-### 2.6 Movimiento
+## 8. Rules for a new component
 
-| Animación        | Timing                            | Uso                               |
-| ---------------- | --------------------------------- | --------------------------------- |
-| `fade-in`        | 0.25s ease-out                    | overlays/backdrops                |
-| `slide-up`       | 0.3s cubic-bezier(.16,1,.3,1)     | entrada de contenido              |
-| `scale-in`       | 0.18s ease-out                    | modales, dropdowns                |
-| `pop`            | 0.4s cubic-bezier(.34,1.56,.64,1) | confirmaciones (overshoot bounce) |
-| `slide-in-right` | 0.3s cubic-bezier(.16,1,.3,1)     | drawers laterales                 |
-
-Micro-interacciones adicionales en casi todos los elementos clicables:
-`active:scale-[.98]`, `hover:brightness-[1.06]` (botón primario), `hover:-translate-y-0.5` (cards).
-
-### 2.7 Iconografía
-
-- Librería: **lucide** (outline icons), `stroke-width` 1.8–2
-- Tamaños: `h-4 w-4` (dentro de botones/menús) · `h-5 w-5` (default) · `h-7 w-7` (empty states)
-
----
-
-## 3. Catálogo de componentes
-
-Cada componente sigue el mismo patrón: **variantes de estilo + tamaños**, resueltos vía
-un mapa de clases (no condicionales dispersos).
-
-### Button
-
-- **Variantes:** `primary` (gradiente + sombra), `secondary` (borde + superficie),
-  `ghost` (transparente), `danger` (rojo sólido), `outline` (borde de marca), `subtle`
-  (fondo de marca tenue)
-- **Tamaños:** `sm` (h-8) · `md` (h-10, default) · `lg` (h-12) · `icon` / `icon-sm`
-- **Estados:** loading (spinner inline), disabled (`opacity-50`), focus-visible (ring de marca)
-
-### Input / Textarea / Select / Field
-
-- Estilo base compartido entre los tres (`baseField`): fondo `surface-2/60`, borde por
-  defecto, foco con `ring-4` de marca al 12% de opacidad
-- Estado `invalid`: borde y ring rojos
-- `Field` envuelve `Label` + control + `hint`/`FieldError` — patrón de composición, no un
-  componente monolítico
-
-### Card / StatCard
-
-- `Card` base + `hover` opcional (elevación + traslado)
-- `StatCard`: icono con fondo de color por "accent" (`brand`/`green`/`amber`/`pink`),
-  valor grande, sublabel — patrón repetido en dashboards
-
-### Modal / ConfirmModal / Drawer
-
-- Overlay con blur + fade-in, contenido con scale-in (modal) o slide-in-right (drawer)
-- Header con título + botón de cierre, body scrollable, footer opcional con acciones
-- `ConfirmModal` es un preset de `Modal` para diálogos de confirmación (con variante `danger`)
-
-### Feedback (Spinner, PageLoader, Skeleton, Badge, EmptyState)
-
-- `Skeleton`: pulso animado, `bg-surface-2`
-- `Badge`: 5 variantes semánticas (`default`, `brand`, `green`, `amber`, `gray`), forma pill
-- `EmptyState`: icono en contenedor redondeado + título + descripción + acción opcional
-
-### Switch
-
-- Toggle binario custom (no `<input type=checkbox>` nativo), thumb blanco deslizante,
-  color de marca cuando está activo
-
-### Avatar
-
-- Círculo con iniciales, color de fondo dinámico por usuario, 3 tamaños
-
-### Dropdown / MenuItem / MenuDivider
-
-- Menú flotante controlado por click-outside, alineación `left`/`right`,
-  `MenuItem` con variante `danger` para acciones destructivas
-
----
-
-## 4. Patrones de layout
-
-- **Sidebar tipo "rail":** colapsada a solo-íconos (`w-20`), se expande a `w-64` en hover
-  (`group-hover:opacity-100` en los labels) — patrón de navegación persistente
-- **Contenido activo:** fondo oscuro (`bg-slate-900` / `bg-white` en dark) sobre el ícono
-  activo, no solo un cambio de color de texto
-- Scrollbars finas y temizadas (`scrollbar-thin`) en paneles internos (drawer body, sidebar)
-
----
-
-## 5. Extrapolación a Angular
-
-**El sistema de diseño en sí no cambia nada** — es CSS (Tailwind v4, config vía `@theme`
-en `index.css`, sin `tailwind.config.js`). Lo único que cambia es cómo se _consume_ desde
-componentes. Guía de migración:
-
-| Pieza React                                            | Equivalente Angular                                                                                                                                                                    |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `index.css` con `@theme` + custom properties           | **Se copia literal.** Tailwind v4 es agnóstico de framework — se integra vía `@tailwindcss/postcss` en `angular.json` o el builder de Vite/esbuild de Angular. Cero cambios de tokens. |
-| `cn()` (clsx + tailwind-merge)                         | Mismo paquete npm, se importa igual en un `.ts` — es JS puro, no JSX.                                                                                                                  |
-| Mapa de variantes (`VARIANTS[variant]`, `SIZES[size]`) | `@Input() variant: 'primary' \| 'secondary' \| ...` + un getter que resuelve la clase, aplicado con `[class]` o `[ngClass]` en el template.                                            |
-| `forwardRef` en `Input`/`Textarea`/`Select`            | `ControlValueAccessor` — permite que el componente se use con `formControlName` igual que un input nativo.                                                                             |
-| `createPortal` (Modal, Drawer)                         | **Angular CDK Overlay** (`cdk-portal` / `OverlayModule`) — mismo concepto de "renderizar fuera del árbol".                                                                             |
-| Toggle de dark mode (`.dark` en `<html>`)              | Idéntico — un servicio Angular que hace `document.documentElement.classList.toggle('dark')`.                                                                                           |
-| `useEffect` para Escape/scroll-lock en Modal/Drawer    | `ngOnInit`/`ngOnDestroy` + `HostListener('document:keydown.escape')`.                                                                                                                  |
-
-**Recomendación de estructura en Angular:**
-
-```
-src/app/ui/
-  button/button.component.ts       (variant, size, loading como @Input)
-  input/input.component.ts         (ControlValueAccessor)
-  card/card.component.ts
-  modal/modal.component.ts         (usa CDK Overlay)
-  drawer/drawer.component.ts       (usa CDK Overlay)
-  dropdown/dropdown.component.ts
-  badge/badge.component.ts
-  ...
-styles.css                         (el mismo @theme, copiado literal)
-```
-
-Cada componente Angular expone los mismos nombres de variante (`primary`, `secondary`,
-`ghost`, `danger`, `outline`, `subtle`) para que este documento siga siendo la fuente de
-verdad, independientemente del framework que lo consuma.
-
----
-
-## 6. Reglas rápidas (para nuevos componentes)
-
-1. Nunca hardcodear un color hex — usar el token semántico (`text-fg`, `bg-surface`, etc.)
-2. Todo elemento interactivo lleva `focus-visible:ring-2 ring-brand-500/50` y una
-   transición de 150–200ms
-3. Radio por defecto: `rounded-xl`; `rounded-2xl` solo en contenedores grandes (cards, modales)
-4. Elementos flotantes (modal, dropdown, drawer) usan `shadow-pop` + animación de entrada
-   (`scale-in` o `slide-in-right`)
-5. Iconos de lucide, `stroke-width` 1.8–2, nunca rellenos (`fill`)
+1. `projects/ng-ui/src/lib/<feature>/` with `<name>.component.ts`, `<name>.component.spec.ts`, `<name>.stories.ts`, `<name>.docs.mdx`.
+2. `standalone: true`, signal `input()` / `output()` / `computed()`. Form controls implement `ControlValueAccessor` through `FieldBase`.
+3. Classes merged with `cn()`. Zero raw colors, zero arbitrary values, zero `!important`.
+4. Export from `public-api.ts` — otherwise it does not exist.
+5. Add an a11y host to `a11y/a11y.spec.ts` if it is interactive or an overlay.
+6. Strings through `LocaleService`; IDs deterministic.
+7. Do not lower the coverage floor in `angular.json` to accommodate the new component.

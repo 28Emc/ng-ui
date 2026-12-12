@@ -1,175 +1,119 @@
-# Component Roadmap & Elaboration Plan
+# Roadmap — component catalog
 
-## Overview
+What the library has today, what is missing, and in what order to build it.
 
-This document outlines the next set of UI components that can be added to the **emc‑ui** library. Each component is described with its purpose, key features, and why it adds value to the library. The list is ordered by impact and implementation complexity.
+**How to read this document**
 
----
+- The **code is the source of truth**. Anything here that contradicts `projects/ng-ui/src/public-api.ts` is a bug in this document.
+- A component "exists" only if it is exported from `public-api.ts`. Directories without an export are internal.
+- Last verified against the code: **2026-12-12**.
 
-## ✅ Certified Decisions (2026‑08‑10)
+## 1. Verified current state
 
-Architecture decisions ratified for the migration plan. These are binding for the roadmap below.
+`projects/ng-ui/src/lib` holds **49 directories**: 45 component/feature directories plus `a11y/`, `locale/`, `styles/` and `utils/`. `public-api.ts` exposes **81 export statements**, covering roughly 70 components, directives and services.
 
-| Decision          | Resolution                                                                                                                                                                                        |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Package model** | **One package per framework**: `@emc-dev/emc-ui` (Lit) and `@emc-dev/ng-ui` (Angular). No sub-package split.                                                                                      |
-| **Sub-packages**  | **Deferred sine die**. Only reintroduced if the bundle analysis shows a measurable, consumer-visible gain — and always keeping the root barrel `"."` export so existing consumers are not broken. |
-| **Evidence rule** | The bundle analysis report (CI artifact) is the data that decides any future split — never assumption.                                                                                            |
-| **Semver**        | One version per package; both bump together through the existing changesets flow.                                                                                                                 |
+| Area             | Shipped                                                                                                                                                                 |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Form inputs**  | input, textarea, select, masked-input, combobox, multiselect, taginput, datepicker, timepicker, daterangepicker, otp-input, password-strength-meter                     |
+| **Selection**    | checkbox, radio + radio-group, switch, rating                                                                                                                           |
+| **Form layout**  | field, label, field-error, form-section, `FieldBase`                                                                                                                    |
+| **Navigation**   | breadcrumb, sidebar, tabs, stepper, pagination, tree-view, accordion                                                                                                    |
+| **Overlays**     | modal, confirm-modal, drawer, popover, dropdown (+menu-item, menu-divider), tooltip, context-menu                                                                       |
+| **Feedback**     | toast + ToastService, badge, spinner, skeleton, page-loader, empty-state, progress, skip-link                                                                           |
+| **Data display** | card (+header/body), stat-card, expandable-card, table, infinite-scroll-table, virtual-scroll-list, drag-drop-list, carousel, image, file-upload, avatar + avatar-group |
+| **Utilities**    | screen-reader-only, copy-to-clipboard-button, theme-switcher + ThemeService, LocaleService, `cn`, focus utilities, `ui-icon`                                            |
 
-**Backlog order (certified):** 1) Bundle analysis → 2) axe-core CI → 3) i18n locale → 4) Full a11y pass → 5) Missing components → 6) CSS/design-system maturity → 7) E2E + performance budgets.
+### Corrections to the previous roadmap
 
-| Category             | Component                       | Description                                                                              | Key Features                                                                             | Priority |
-| -------------------- | ------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | -------- |
-| **Entrada de datos** | **TimePicker**                  | Selector de hora (HH:mm) con overlay, soporte de rangos y accesibilidad por teclado.     | Overlay similar a DatePicker, validación de rango, formato 24h/12h, soporte de locales.  | High     |
-| **Entrada de datos** | **DateRangePicker**             | Permite escoger un rango de fechas (inicio‑fin) en un mismo overlay con dos calendarios. | Validación automática `min`/`max`, resaltado de rango, accesibilidad, shortcuts teclado. | High     |
-| **Selección**        | **MultiSelect**                 | Lista de opciones con casillas, búsqueda integrada y chips de valores seleccionados.     | Selección múltiple, filtrado por texto, límite de opciones visibles, estilos premium.    | Medium   |
-| **Selección**        | **TagInput**                    | Campo que transforma palabras separadas por coma/Enter en etiquetas visuales.            | Eliminación vía ✕, detección de duplicados, validación personalizada.                    | Medium   |
-| **Navegación**       | **Breadcrumb**                  | Ruta jerárquica estilizada con animaciones de hover.                                     | Enlaces clicables, soporte de overflow con menú desplegable, responsive.                 | Medium   |
-| **Navegación**       | **Sidebar / Drawer** (avanzado) | Panel lateral colapsable con sub‑menus y modo "mini".                                    | Animaciones fluidas, foco accesible, persistencia del estado.                            | Medium   |
-| **Feedback**         | **ToastStack**                  | Sistema de notificaciones apilables con acciones personalizadas.                         | Tiempo configurable, límite de toasts simultáneos, iconos y temática.                    | Medium   |
-| **Feedback**         | **ProgressStepper**             | Barra de progreso multietapa que muestra pasos completados, actual y pendientes.         | Íconos, tooltips, transición de estado.                                                  | Low      |
-| **Visualización**    | **AvatarGroup**                 | Conjunto de avatares superpuestos con contador "+N" cuando excede el límite.             | Tooltip con nombres, tamaños configurables.                                              | Low      |
-| **Visualización**    | **SkeletonLoader**              | Placeholder de carga con animación de shimmer adaptable a cualquier componente.          | Variantes de líneas/rectángulos, tema claro/oscuro.                                      | Low      |
-| **Contenido**        | **ExpandableCard**              | Tarjeta que puede colapsarse/expandirse mostrando más detalle.                           | Animación suave, control por click o tecla Enter, estado persistente.                    | Low      |
-| **Contenido**        | **AccordionGroup**              | Conjunto de acordeones con opción de "solo uno abierto" o "todos abiertos".              | Transiciones fluidas, manejo de foco, iconos de expansión.                               | Low      |
-| **Formularios**      | **FormSection**                 | Contenedor que agrupa campos con título y estilo de sección.                             | Validación de sección, bordes estilizados, espaciado consistente.                        | Low      |
-| **Accesibilidad**    | **ScreenReaderOnly**            | Utility component que oculta visualmente pero mantiene contenido accesible.              | Uso en mensajes de ayuda, estados ARIA, fácil de aplicar.                                | Low      |
-| **Utilidad**         | **CopyToClipboardButton**       | Botón que copia texto al portapapeles y muestra feedback visual.                         | Tooltip "Copiado", ícono de copiar, soporte de fallback.                                 | Low      |
-| **Tema/Estilos**     | **ThemeSwitcher**               | Toggle entre modos claro/oscuro (y/o temas de color) con persistencia.                   | Animación de transición, guarda en `localStorage`, accesible.                            | Low      |
-| **Interacción**      | **DragAndDropList**             | Lista ordenable por arrastre con indicadores de posición.                                | Soporte de teclado (↑/↓ + Space), actualización de modelo en tiempo real.                | Low      |
-| **Gráficos**         | **Sparkline**                   | Mini‑gráfico de línea que muestra tendencias en tiempo real.                             | Configurable colores, soporte de valores dinámicos, tooltip de valores.                  | Low      |
-| **Input avanzado**   | **MaskedInput**                 | Campo con máscara configurable (teléfono, SSN, tarjetas).                                | Placeholder dinámico, validación en tiempo real, opción de custom regex.                 | Low      |
-| **Input avanzado**   | **PasswordStrengthMeter**       | Campo de contraseña con barra de fuerza y criterios visuales.                            | Evaluación de longitud, símbolos, mayúsculas, ícono de visibilidad.                      | Low      |
-| **Control de lista** | **VirtualScrollList**           | Lista que renderiza solo los ítems visibles (paginación infinita).                       | Alto rendimiento con grandes datasets, soporte de selección.                             | Low      |
-| **Control de lista** | **InfiniteScrollTable**         | Tabla con carga bajo demanda al llegar al final.                                         | Encabezados fijos, estilos premium, soporte de sorting.                                  | Low      |
-| **Container**        | **ModalDialog**                 | Ventana modal reusable con cierre por Esc, clic fuera y foco automático.                 | Animación fade‑scale, layout responsive, ARIA roles.                                     | Low      |
-| **Container**        | **Popover**                     | Overlay posicionado relativo a un trigger, ideal para menús contextuales.                | Alineación automática, cierre al click externo, transiciones suaves.                     | Low      |
+The previous version of this file (2026-08-10) was wrong on four points. Recorded here so the mistake is not repeated:
 
----
+| Previous claim                                                          | Reality                                       |
+| ----------------------------------------------------------------------- | --------------------------------------------- |
+| Sparkline "implemented"                                                 | Never existed. Deferred by decision (see §3). |
+| File Upload listed as "next step"                                       | Shipped: `file-upload/`.                      |
+| Image, Carousel, Tree View, OTP Input, Context Menu listed as "missing" | All five are shipped and exported.            |
+| Slider and ColorPicker marked "pendiente"                               | Still true — genuinely missing.               |
 
-## ✅ Status: Core Components Completed (2026‑08‑07)
+## 2. What is genuinely missing
 
-All 26 components listed above have been **implemented, tested, documented, and released**. The library now covers:
+`ui-slider`, `ui-color-picker`, `ui-command-palette`, `ui-alert`, `ui-divider`, `ui-chip`, `ui-kbd`, `ui-link`, `ui-segmented-control`, `ui-timeline`, `ui-descriptions`, `ui-data-table`, `ui-navbar`, `ui-bottom-sheet`.
 
-- **Inputs**: Input, Textarea, Select, MaskedInput, Combobox, MultiSelect, TagInput, DatePicker, TimePicker, DateRangePicker, PasswordStrengthMeter
-- **Selection**: Checkbox, Radio, Switch, Rating, Slider (pendiente), ColorPicker (pendiente)
-- **Navigation**: Breadcrumb, Sidebar, Drawer, Tabs, Dropdown, Pagination
-- **Feedback**: ToastStack, ProgressStepper, SkeletonLoader, Spinner, Badge, PageLoader, EmptyState
-- **Display**: Card, Avatar, AvatarGroup, Table, InfiniteScrollTable, VirtualScrollList, DragDropList, Sparkline, Progress
-- **Overlays**: ModalDialog, ConfirmModal, Drawer, Popover, Tooltip
-- **Utils**: ScreenReaderOnly, CopyToClipboardButton, ThemeSwitcher, FormSection, AccordionGroup, ExpandableCard
+## 3. Component map
 
----
+Ordered by return on effort, not by ambition. Tier 1 items are small and unblock composition; Tier 3 items are large and need a settled base.
 
-## 🚀 Improvement Opportunities (Post-Core)
+### Tier 1 — Base holes that break composition today
 
-### 1. Bundle Size & Architecture (~510 KB gzipped JS)
+| #   | Component                       | Why the catalog needs it                                                                                                                                                         | Reuses                                             | Size |
+| --- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ---- |
+| 1   | `ui-slider` + `ui-range-slider` | There is **no** numeric range control in the library. Blocks price filters, volume, zoom, any settings surface.                                                                  | `FieldBase` (CVA), tokens, `utils/focus`           | M    |
+| 2   | `ui-alert`                      | Persistent in-page feedback (info/success/warning/danger, dismissible). Today only `ui-toast` (transient) and `ui-empty-state` exist, so a page-level error has nowhere to live. | `ui-badge` color pairs, `ui-icon`, `LocaleService` | S    |
+| 3   | `ui-divider`                    | The separator is duplicated: `menu-divider` and `context-menu` each hand-roll `h-px bg-border-default`. Extract the primitive (horizontal/vertical, optional label).             | tokens                                             | XS   |
+| 4   | `ui-chip`                       | `taginput` and `multiselect` **each reimplement** a chip. A presentational chip (removable, icon, selectable) removes the duplication and serves active filters.                 | `cn()`, `ui-badge`                                 | S    |
+| 5   | `ui-kbd`                        | Documents shortcuts inline. Prerequisite for the command palette and for the shortcut surface of every overlay.                                                                  | tokens                                             | XS   |
+| 6   | `ui-link`                       | Links are currently simulated with `ui-button`: wrong `<a>` semantics, no `routerLink`, poor SEO and screen-reader behavior.                                                     | `cn()`                                             | S    |
 
-| Improvement                 | Description                                                                                                               | Effort | Status               |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------ | -------------------- |
-| **Bundle analysis**         | `esbuild-visualizer` report for emc-ui (from tsup metafile) + size report for ng-ui (FESM files); uploaded as CI artifact | Low    | ✅ Done (2026‑08‑10) |
-| **Sub-packages**            | **Deferred per certified decisions** — only if the bundle report shows measurable gain; root barrel kept either way       | Medium | ⏸ Deferred           |
-| **Entry-point granularity** | Review `public-api.ts` — export only what consumers need; remove internal types from public surface                       | Low    | —                    |
-| **Peer dep optimization**   | Verify `@angular/cdk` overlay/portal are properly marked as external; avoid bundling                                      | Low    | —                    |
+### Tier 2 — New product capability
 
-### 2. Missing Common Components (High Demand)
+| #   | Component                 | Why                                                                                                                                        | Reuses                                          | Size |
+| --- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- | ---- |
+| 7   | `ui-color-picker`         | `utils/color.ts` already exists (with a spec) and is used only by `avatar`. The infrastructure is paid for; HEX/RGB/HSL + alpha + presets. | `utils/color`, CVA, CDK overlay                 | M    |
+| 8   | `ui-sparkline`            | **Deferred by decision.** Not built for now; revisit later.                                                                                | —                                               | —    |
+| 9   | `ui-command-palette` (⌘K) | The most visible differentiator: fuzzy search over actions, keyboard-first.                                                                | CDK overlay, `utils/focus`, `ui-kbd`, `ui-chip` | L    |
+| 10  | `ui-segmented-control`    | Visible exclusive selection. Today consumers are forced into `ui-radio` or `ui-tabs` out of context.                                       | `radio-group` patterns                          | S    |
+| 11  | `ui-timeline`             | Activity, history, audit trails. Nothing in the catalog renders a recursive annotated list except `tree-view`.                             | `ui-badge`, `ui-avatar`, `ui-icon`              | S/M  |
+| 12  | `ui-descriptions`         | Key/value detail panel. Today it is built with `ui-table` (wrong semantics) or loose `div`s.                                               | tokens, `ui-card`                               | S    |
 
-| Component                         | Priority | Notes                                                                       |
-| --------------------------------- | -------- | --------------------------------------------------------------------------- |
-| **File Upload / Dropzone**        | High     | `DragDropList` exists but no upload handling, progress, preview, validation |
-| **Image** (lazy, blur, srcset)    | High     | No optimized image component; Next.js-style loader pattern                  |
-| **Carousel / Slider**             | Medium   | Hero, testimonials, galleries; touch/swipe + keyboard nav                   |
-| **Tree View / File Tree**         | Medium   | `Sidebar` covers nav but not generic recursive tree with lazy load          |
-| **Color Picker**                  | Medium   | HEX/RGB/HSL, alpha, palette presets, eyedropper                             |
-| **Command Palette (⌘K)**          | Medium   | Fuzzy search, keyboard-first, extensible actions                            |
-| **Slider / Range Slider**         | Medium   | Price filters, audio controls, discrete/continuous                          |
-| **OTP / Verification Code Input** | Medium   | 4-6 digit fields, paste handling, auto-focus next                           |
-| **Context Menu (right-click)**    | Low      | Extend `Dropdown` with `trigger="contextmenu"`                              |
+### Tier 3 — Composition and maturity
 
-### 3. Accessibility (WCAG 2.1 AA)
+| #   | Component                    | Why                                                                                                                                                                     | Size                                                             |
+| --- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| 13  | `ui-data-table`              | The jump from "styled table" to real data grid: sorting, filtering, selection, sticky header, integrated pagination. The single most requested capability by consumers. | L (composes `table` + `pagination` + `empty-state` + `skeleton`) |
+| 14  | `ui-navbar` / `ui-app-shell` | `ui-sidebar` exists but there is no top bar and no page shell, so every consumer hand-builds the frame.                                                                 | M                                                                |
+| 15  | `ui-bottom-sheet`            | Mobile variant of `ui-drawer`.                                                                                                                                          | S                                                                |
 
-| Item                     | Description                                                                             |
-| ------------------------ | --------------------------------------------------------------------------------------- |
-| **axe-core CI**          | Add `@axe-core/playwright` or `vitest-axe` to test suite; fail on violations            |
-| **Skip Link**            | Utility component: `<ui-skip-link href="#main">Saltar al contenido</ui-skip-link>`      |
-| **Focus Management**     | Verify `Drawer`/`Modal` restore focus correctly; add `autoFocus` prop option            |
-| **Color Contrast Audit** | Automated check of design tokens against APCA/WCAG in both themes                       |
-| **ARIA Live Regions**    | Ensure all dynamic updates (toast, skeleton→content, loading states) announce correctly |
+### Recommended execution order
 
-> **Full a11y pass** ✅ done (2026‑08‑10): `ui-skip-link` shipped, `Modal`/`Drawer` gained an `autoFocus` input (focus moves to the first focusable element, restoring focus on close), and overlay/close labels (`Cerrar`, `Saltar al contenido`) are localized via `LocaleService`.
+1. **Tier 1 complete (1-6)** — smallest, highest leverage: they unblock composition and remove existing duplication.
+2. **`ui-color-picker`** — `utils/color` and `avatar` already prove the base.
+3. **`ui-command-palette`** — the flagship addition.
+4. **`ui-data-table`** — most expensive and most valuable; build it once the primitives are solid.
 
-### 4. Internationalization (i18n)
+Each component is one ODD work unit: `<name>.component.ts`, `.component.spec.ts`, `.stories.ts`, `.docs.mdx`, export in `public-api.ts`, an a11y host in `a11y/a11y.spec.ts` when interactive, and a changeset. Slices stay around 400 authored lines, and a slice whose risk line names a high-risk item gets its own commit.
 
-| Item                       | Description                                                                     | Status               |
-| -------------------------- | ------------------------------------------------------------------------------- | -------------------- |
-| **Configurable Locale**    | `DatePicker`/`DateRangePicker` expose `locale` input (overrides `LOCALE_ID`)    | ✅ Done (2026‑08‑10) |
-| **RTL Support**            | Verify logical properties (`margin-inline`, `padding-inline`) used consistently | —                    |
-| **Translation Keys**       | UI strings extracted to keys with `es`/`en` defaults in `LocaleService`         | ✅ Done (2026‑08‑10) |
-| **Number/Date Formatting** | Centralize `Intl` usage via a `LocaleService` for consistent formatting         | ✅ Done (2026‑08‑10) |
+## 4. Open backlog (salvaged, verified)
 
-### 5. Developer Experience (DX)
+Carried over from the deleted `NG_UI_IMPROVEMENT_PLAN.md`, keeping only items that are still open. Each line was re-checked against the code on 2026-12-12.
 
-| Item                        | Description                                                                            |
-| --------------------------- | -------------------------------------------------------------------------------------- |
-| **Composable Primitives**   | `useField`, `useOverlay`, `useFocusTrap`, `useKeyboardNavigation` hooks for consumers  |
-| **Stricter Types**          | Discriminated unions for `ComboboxOption`, `MultiSelectOption`; branded types for IDs  |
-| **Design Tokens Expansion** | Spacing scale, transition durations, z-index scale, border-radius scale in `theme.css` |
-| **Container Queries**       | Migrate responsive components (`Card`, `Table`, `Sidebar`) to `@container` queries     |
-| **TypeScript Config**       | Enable `strictNullChecks`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`    |
+### Accessibility
 
-### 6. Testing
+- [ ] Audit alpha-degraded muted text (`text-muted/60`, `text-muted/70`) that drops `--color-muted` below AA.
+- [ ] Storybook page `Accessibility`: ARIA pattern per component, contrast decisions, keyboard support.
 
-| Item                    | Description                                                                            |
-| ----------------------- | -------------------------------------------------------------------------------------- |
-| **E2E/Integration**     | Playwright tests for critical flows: form submit, drawer+form, date range, file upload |
-| **Visual Regression**   | Chromatic already configured; add more story states (error, loading, empty, RTL)       |
-| **A11y Tests**          | `vitest-axe` unit tests + Playwright axe for integration                               |
-| **Performance Budgets** | Lighthouse CI budgets for bundle size, FCP, TTI on demo app                            |
+### i18n
 
-### 7. CSS / Design System
+- [ ] Only **6** components consume `LocaleService` (`datepicker`, `daterangepicker`, `drawer`, `modal`, `toast`, `skip-link`). Hardcoded strings remain in `timepicker`, `combobox`, `pagination`, `table`, `drag-drop-list`, `carousel`, `multiselect`, `taginput`, `sidebar`, `breadcrumb`.
+- [ ] Test `UiStringKey` completeness for `es` and `en`.
 
-| Item                 | Description                                                                                     |
-| -------------------- | ----------------------------------------------------------------------------------------------- |
-| **CSS Layers**       | `@layer base, components, utilities` for cascade control and easier overrides                   |
-| **Typography Scale** | Complete scale: display-1..4, heading-1..6, body-lg/sm, caption, code                           |
-| **Motion Tokens**    | Centralize durations/easings: `--duration-fast`, `--duration-normal`, `--ease-standard`         |
-| **Color System**     | Semantic color aliases (`--color-success`, `--color-warning`, `--color-info`, `--color-danger`) |
-| **Density Variants** | `data-density="compact" \| "comfortable" \| "spacious"` on components                           |
+### Deterministic IDs
 
-### 8. Documentation
+- [ ] Add a `uid()` utility (counter + prefix) and replace the **8** `Math.random().toString(36)` calls in `accordion-item`, `expandable-card` (×2), `file-upload`, `form-section`, `radio-group`, `tab`, `toast.service`. `combobox` already uses a counter — unify on it.
 
-| Item                   | Description                                                              |
-| ---------------------- | ------------------------------------------------------------------------ |
-| **Migration Guides**   | Version-to-version breaking changes + codemods                           |
-| **Recipes / Patterns** | Form layout, wizard with stepper, data table with filters, master-detail |
-| **API Reference**      | Compodoc autogenerated + manual curation for complex components          |
-| **Design Guidelines**  | Spacing, color usage, motion principles, accessibility checklist         |
+### API robustness
 
----
+- [ ] Guard signal inputs whose default array/object breaks on explicit `undefined`. Known case: `FileUpload.accept` calling `accept().join(',')`. Apply `?? []` or a `transform`.
 
-## Suggested Next Implementation Order (certified 2026‑08‑10)
+### Testing and CI
 
-1. ~~**Bundle analysis**~~ — ✅ done (CI artifact, see Certified Decisions)
-2. ~~**axe-core CI**~~ — ✅ done (axe-core suites in vitest + jest, WCAG A/AA, violations fixed)
-3. ~~**i18n Locale Input**~~ — ✅ done (`LocaleService` + `locale` input on DatePicker/DateRangePicker)
-4. ~~**Full a11y pass**~~ — ✅ done (`ui-skip-link`, `autoFocus` en Modal/Drawer, labels de cierre localizados)
-5. **File Upload** — high demand, reuses `DragDropList` + `Progress` + `Toast`
-6. **Missing components** — Image, Carousel/Slider, Tree View, OTP Input, Context Menu
-7. **CSS/design-system maturity** — motion tokens, semantic color aliases, typography scale, density
-8. **Container Queries migration** — future-proof responsive components
-9. **E2E + Visual Regression** — confidence for releases
+- [ ] Extend keyboard/focus play coverage to the pickers, `tree-view`, `carousel` and `drawer` (jsdom cannot exercise these paths).
+- [ ] Revisit `chromatic --exit-zero-on-changes`: snapshots should be accepted explicitly.
+- [ ] Contribution guide: how to write a story with `a11y.test: 'error'` and why `expect` in play functions is one-shot (use `waitFor`).
 
----
+## 5. Decisions log
 
-## Next Steps
-
-- **Define API** for each new component (inputs/outputs, events, slots)
-- **Design Tokens**: centralize colors, shadows, animations, spacing, typography
-- **Storybook + Docs**: historias y `.docs.mdx` para cada componente nuevo
-- **Testing**: unitarias + accesibilidad + E2E desde el inicio
-- **Roadmap Tracking**: usar este documento como referencia en tickets de desarrollo
-
----
-
-_Updated: 2026‑08‑10. Core roadmap completed; certified decisions added; bundle analysis, axe-core CI, i18n locale and full a11y pass shipped.
+| Date       | Decision                                                                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-08-10 | One package per framework (`@emc-dev/emc-ui` Lit, `@emc-dev/ng-ui` Angular). Sub-packages deferred until bundle analysis shows a consumer-visible gain. |
+| 2026-08-10 | Bundle analysis is the only evidence that justifies an entry-point split.                                                                               |
+| 2026-12-12 | Sparkline deferred indefinitely; the rest of the map proceeds.                                                                                          |
+| 2026-12-12 | `docs/AGENT_PROMPT.md` deleted: it described a workspace layout that never existed.                                                                     |

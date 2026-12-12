@@ -1,7 +1,7 @@
 /*
- * Public API surface of emc-ui
- * El agente debe ir agregando un export por componente a medida que se implementa,
- * siguiendo el orden del plan de ejecución en AGENT_PROMPT.md.
+ * Public API surface of @emc-dev/ng-ui.
+ * Every component, directive and service consumers may use MUST be exported here.
+ * Anything not exported here is not part of the package.
  */
 
 export * from './lib/utils/cn';

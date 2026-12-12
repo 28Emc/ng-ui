@@ -239,9 +239,8 @@ Component stories live alongside sources: `projects/ng-ui/src/lib/**/*.stories.t
 
 See [`docs/`](./docs) for:
 
-- `AGENT_PROMPT.md` — implementation roadmap
-- `DESIGN.md` — design system tokens and principles
-- `FUTURE_IMPLEMENTATIONS.md` — planned components
+- [`DESIGN.md`](./docs/DESIGN.md) — design tokens, component catalog and rules for new components
+- [`FUTURE_IMPLEMENTATIONS.md`](./docs/FUTURE_IMPLEMENTATIONS.md) — verified current state, missing components and open backlog
 
 ---
 
@@ -298,7 +297,7 @@ ng-ui/
 │       ├── src/
 │       │   ├── lib/              # Component source directories
 │       │   ├── public-api.ts     # Public exports
-│       │   └── styles/theme.css  # Tailwind v4 theme source
+│       │   └── lib/styles/theme.css  # Tailwind v4 theme source
 │       ├── ng-package.json       # ng-packagr config
 │       ├── CHANGELOG.md          # Release history
 │       ├── LICENSE               # MIT license
@@ -346,7 +345,7 @@ This project uses **Changesets** for version management and changelog generation
 
 ### Workflow
 
-1. Create a changeset: `pnpm changeset` (creates `changesets/*.md`)
+1. Create a changeset: `pnpm changeset` (creates a file in `.changeset/`)
 2. Commit and push to `main`
 3. GitHub Actions `release.yml` opens a **Version PR** with updated versions and `CHANGELOG.md`
 4. Merge the Version PR → triggers **npm publish** via Trusted Publishing (OIDC)

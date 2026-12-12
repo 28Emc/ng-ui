@@ -9,6 +9,7 @@ pnpm install
 pnpm build          # runs prebuild (tw:build) -> ng build ng-ui -> postbuild (patch exports)
 pnpm build:prod     # tw:build + production ng build
 pnpm test           # ng test ng-ui (Vitest via @angular/build:unit-test, jsdom)
+pnpm test:coverage  # same suite with the v8 coverage report + thresholds
 pnpm lint           # ESLint, only projects/ng-ui/src/**/*.ts
 pnpm format         # Prettier write
 pnpm format:check
@@ -30,35 +31,24 @@ CI order (`.github/workflows/ci.yml`): lint -> format:check -> build -> `git dif
 ## Critical gotchas
 
 - `projects/ng-ui/styles.css` is **generated** from `projects/ng-ui/src/lib/styles/theme.css` by `pnpm tw:build` and is tracked. If you touch `theme.css`, run `pnpm tw:build` and commit the regenerated `styles.css`; CI fails on any drift. Never hand-edit `styles.css`.
+- `styles.css` is built from **library source only** (`@import 'tailwindcss' source(none)` + `@source "../.."` + `@theme static`). Documentation, README files and story prose cannot add or remove classes; do not reintroduce automatic source detection. A utility that must ship without being used in `src/` belongs in the `@source inline(...)` safelist in `theme.css`.
 - Tailwind v4 is configured entirely in CSS via `@theme` in `theme.css`. There is no `tailwind.config.js`. Consumers only import the precompiled `styles.css`.
 - Every public component/directive/service must be exported from `projects/ng-ui/src/public-api.ts`; anything not there is not part of the package.
 - Versioning is Changesets. Add a `pnpm changeset` entry for user-facing changes; never hand-edit versions or `CHANGELOG.md`. Publishing runs through GitHub Actions OIDC on merge of the Version PR.
 - Do not edit generated/ignored paths: `dist/`, `storybook-static/`, `coverage/`, `documentation.json`, `.angular/`.
-- `docs/AGENT_PROMPT.md` is the historical bootstrap prompt: it references `projects/ui` and a `projects/demo` app that do not exist. Trust the current repo layout, not that file, for structure.
 
-## Cobertura de Testing (Thresholds CI)
+## Testing & coverage thresholds
 
-Nuestra configuración de coverage en `angular.json` usa thresholds ajustados por la naturaleza jsdom del testing Angular:
+`angular.json` sets the CI floor at **statements 89 / branches 90 / functions 77 / lines 90**. These numbers are a floor, not a target: raise them when the suite improves, never lower them to turn a run green.
 
-- **Statements: 89%** - cubre ejecución de código (fluctúa 95.84% con tests passing vs failing)
-- **Lines: 90%** - cubre líneas ejecutables en el template/componente
-- **Branches: 90%** - cubre ramas lógicas (if/else, switches)
-- **Functions: 77%** - limitada por jsdom: event handlers, callbacks, y `role="radio"` en testing jsdom no alcanzan 100%
+Why `functions` sits at 77: the unit suite runs in jsdom (Vitest via `@angular/build:unit-test`). Handlers and callbacks that only run in a real browser — pointer capture, overlay positioning, `Intl` formatting paths — never execute there, so function coverage is structurally capped. Statements, branches and lines stay near 90 because they do track executed logic.
 
-**Esto es esperado ydocumentado:** El testing unitario en jsdom tiene limitaciones con event handlers de teclado (Enter/Space/ArrowDown). Para testing completo de eventos de teclado, usar Playwright en navegadores reales (`pnpm exec playwright test --project=chromium`).
+Rules for new work:
 
-**Tests críticos pasando:**
-
-- ✅ Enter + Space keyboard navigation (HostListener en radio.component.ts)
-- ✅ 15/15 tests passing (radio component)
-- ✅ Lint y Format check pass
-
-**Limitaiones conocidas:**
-
-- ⚠️ ArrowDown test: limitación jsdom (mismo patrón que 7 it.skip en tooltip)
-- 📊 Coverage_functions 77%: reflexiona limitación environment, no calidad de código
-
-**Para CI:** Los thresholds fueron ajustados a valores prácticos que aseguran el workflow de GitHub Actions pase consistentemente sin necesidad de "hacks".
+- A new component must not lower the current percentages. Measure with `pnpm test:coverage`.
+- Keyboard, focus and overlay behavior belongs in Storybook play functions (`pnpm test:storybook`, real Chromium), not in jsdom specs. jsdom does not run most `keydown` defaults and never lays out elements.
+- Never convert a failing spec to `it.skip` to protect a threshold: skipping removes the assertion **and** the coverage it produced. Fix the spec, or move the case to a play function.
+- CI order (`.github/workflows/ci.yml`): lint -> format:check -> build -> styles drift check -> analyze -> build-storybook -> test:storybook -> test.
 
 ## Component conventions
 

@@ -11,14 +11,14 @@ import {
   booleanAttribute,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { LucideX } from '@lucide/angular';
+import { ChipComponent } from '../chip/chip.component';
 import { cn } from '../utils/cn';
 import { FIELD_CLASSES, FIELD_INVALID_CLASSES } from '../input/field-base';
 
 @Component({
   selector: 'ui-taginput',
   standalone: true,
-  imports: [LucideX],
+  imports: [ChipComponent],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -34,21 +34,13 @@ import { FIELD_CLASSES, FIELD_INVALID_CLASSES } from '../input/field-base';
           (mousedown)="onFieldMousedown()"
         >
           @for (tag of value(); track tag; let i = $index) {
-            <span
-              class="inline-flex items-center gap-1 rounded-md bg-brand-500/10 px-2 py-0.5 text-xs font-medium text-brand-700 dark:text-brand-400"
-            >
-              {{ tag }}
-              <button
-                type="button"
-                [attr.aria-label]="'Quitar ' + tag"
-                [disabled]="disabled() || formDisabled()"
-                (mousedown)="$event.preventDefault()"
-                (click)="removeTag(i)"
-                class="text-brand-500 transition-colors duration-150 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50 dark:text-brand-400 dark:hover:text-brand-300"
-              >
-                <svg lucideX [size]="12" [strokeWidth]="2.5" />
-              </button>
-            </span>
+            <ui-chip
+              [label]="tag"
+              variant="brand"
+              removable
+              [disabled]="disabled() || formDisabled()"
+              (removed)="removeTag(i)"
+            />
           }
           <input
             #inputEl

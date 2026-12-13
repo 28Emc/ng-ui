@@ -18,7 +18,8 @@ import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import { filter } from 'rxjs';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { LucideCheck, LucideChevronDown, LucideSearch, LucideX } from '@lucide/angular';
+import { LucideCheck, LucideChevronDown, LucideSearch } from '@lucide/angular';
+import { ChipComponent } from '../chip/chip.component';
 import { cn } from '../utils/cn';
 import { FIELD_CLASSES, FIELD_INVALID_CLASSES } from '../input/field-base';
 
@@ -35,7 +36,7 @@ let uidCounter = 0;
 @Component({
   selector: 'ui-multiselect',
   standalone: true,
-  imports: [LucideCheck, LucideChevronDown, LucideSearch, LucideX],
+  imports: [LucideCheck, LucideChevronDown, LucideSearch, ChipComponent],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -52,21 +53,13 @@ let uidCounter = 0;
           (mousedown)="onFieldMousedown($event)"
         >
           @for (chip of visibleChips(); track chip.value) {
-            <span
-              class="inline-flex items-center gap-1 rounded-md bg-brand-500/10 px-2 py-0.5 text-xs font-medium text-brand-700 dark:text-brand-400"
-            >
-              {{ chip.label }}
-              <button
-                type="button"
-                [attr.aria-label]="'Quitar ' + chip.label"
-                [disabled]="disabled() || formDisabled()"
-                (mousedown)="$event.preventDefault()"
-                (click)="removeChip($event, chip.value)"
-                class="cursor-pointer text-brand-500 transition-colors duration-150 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50 dark:text-brand-400 dark:hover:text-brand-300"
-              >
-                <svg lucideX [size]="12" [strokeWidth]="2.5" />
-              </button>
-            </span>
+            <ui-chip
+              [label]="chip.label"
+              variant="brand"
+              removable
+              [disabled]="disabled() || formDisabled()"
+              (removed)="removeChip(chip.value)"
+            />
           }
           @if (collapsedCount() > 0) {
             <span
@@ -344,8 +337,7 @@ export class MultiSelectComponent implements ControlValueAccessor {
     this.inputEl().nativeElement.focus();
   }
 
-  protected removeChip(event: Event, value: string): void {
-    event.stopPropagation();
+  protected removeChip(value: string): void {
     this.setValue(this.value().filter((v) => v !== value));
     this.inputEl().nativeElement.focus();
   }

@@ -1,0 +1,47 @@
+import { Meta, Canvas, Controls, Source } from '@storybook/addon-docs/blocks';
+import * as KbdStories from './kbd.stories';
+
+<Meta of={KbdStories} />
+
+# Kbd
+
+Representa una tecla de teclado con la etiqueta HTML `<kbd>`, el elemento semántico correcto para
+entradas de usuario. La variante visual se deriva del nombre de la tecla.
+
+<Canvas of={KbdStories.Default} />
+<Controls of={KbdStories.Default} />
+
+## Variantes derivadas
+
+`Shift`, `Control`, `Alt` y `Meta` usan la variante de modificador; `Delete` y `Backspace` la de
+eliminación; `Space` la de acción; letras y `Tab`/`CapsLock` la de letra.
+
+<Canvas of={KbdStories.Modifier} />
+<Canvas of={KbdStories.Action} />
+<Canvas of={KbdStories.Delete} />
+<Canvas of={KbdStories.Letter} />
+
+## Combinaciones
+
+Une varias teclas en un contenedor con separadores decorativos.
+
+<Canvas of={KbdStories.Combination} />
+
+## Uso
+
+<Source
+  code={`<ui-kbd label="Esc" key="Escape" />
+<ui-kbd label="Shift" key="Shift" />
+<ui-kbd label="Enter" key="Enter" />
+<ui-kbd label="Supr" key="Delete" />
+<ui-kbd label="K" key="K" />
+
+<span class="inline-flex items-center gap-1">
+  <ui-kbd label="Ctrl" key="Control" />
+  <span aria-hidden="true">+</span>
+  <ui-kbd label="K" key="K" />
+</span>`}
+  language="html"
+/>
+
+`variant` permite forzar el estilo cuando el nombre de la tecla no alcanza para derivarlo.

@@ -1,0 +1,51 @@
+import { Meta, Canvas, Controls, Source } from '@storybook/addon-docs/blocks';
+import * as LinkStories from './link.stories';
+
+<Meta of={LinkStories} />
+
+# Link
+
+Anclaje (`<a>`) con variantes, soporte de Angular Router y manejo seguro de enlaces externos.
+El texto se proyecta, igual que en un enlace nativo.
+
+<Canvas of={LinkStories.Default} />
+<Controls of={LinkStories.Default} />
+
+## Variantes
+
+<Canvas of={LinkStories.Variants} />
+
+## Con URL
+
+<Canvas of={LinkStories.WithUrl} />
+
+## Enlace externo
+
+`external` aplica `target="_blank"`, agrega `rel="noopener noreferrer"` y anuncia el cambio de
+pestaña con un texto sólo para lectores de pantalla.
+
+<Canvas of={LinkStories.External} />
+
+## Deshabilitado
+
+<Canvas of={LinkStories.Disabled} />
+
+## Uso
+
+<Source
+  code={`<ui-link url="/inicio">Enlace normal</ui-link>
+
+<ui-link variant="primary" url="/facturacion">Facturación</ui-link>
+
+<ui-link routerUrl="/ajustes">Ajustes</ui-link>
+
+<ui-link url="https://example.com" external>Documentación</ui-link>
+
+<ui-link url="https://example.com" disabled>Enlace deshabilitado</ui-link>`}
+language="html"
+/>
+
+Pasá siempre `url` o `routerUrl`: sin ninguna de las dos el componente renderiza un ancla sin `href`,
+que para el árbol de accesibilidad no es un enlace. `routerUrl` tiene prioridad sobre `url` y se aplica
+con `RouterLink`. Un enlace `disabled` conserva la semántica de ancla pero expone `aria-disabled="true"`,
+recibe `tabindex="-1"`, adopta la paleta atenuada y cancela el clic.

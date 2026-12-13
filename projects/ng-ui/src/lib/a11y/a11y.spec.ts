@@ -46,6 +46,13 @@ import { SpinnerComponent } from '../feedback/spinner.component';
 import { SkipLinkComponent } from '../feedback/skip-link.component';
 import { TagInputComponent } from '../taginput/taginput.component';
 import { RatingComponent } from '../rating/rating.component';
+import { SliderComponent } from '../slider/slider.component';
+import { RangeSliderComponent } from '../range-slider/range-slider.component';
+import { AlertComponent } from '../alert/alert.component';
+import { DividerComponent } from '../divider/divider.component';
+import { ChipComponent } from '../chip/chip.component';
+import { KbdComponent } from '../kbd/kbd.component';
+import { LinkComponent } from '../link/link.component';
 
 interface A11yViolation {
   id: string;
@@ -444,6 +451,59 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
   })
   class RatingHost {}
 
+  @Component({
+    standalone: true,
+    imports: [SliderComponent],
+    template: `<ui-slider ariaLabel="Volumen" [value]="30" [min]="0" [max]="100" />`,
+  })
+  class SliderHost {}
+
+  @Component({
+    standalone: true,
+    imports: [RangeSliderComponent],
+    template: `<ui-range-slider [value]="range" ariaLabel="Rango de precio" />`,
+  })
+  class RangeSliderHost {
+    readonly range: [number, number] = [30, 70];
+  }
+
+  @Component({
+    standalone: true,
+    imports: [AlertComponent],
+    template: `<ui-alert variant="warning" title="Revisa la información" [dismissible]="true">
+      <p>La sesión expira en 5 minutos.</p>
+    </ui-alert>`,
+  })
+  class AlertHost {}
+
+  @Component({
+    standalone: true,
+    imports: [DividerComponent],
+    template: `<ui-divider label="o" ariaLabel="Sección de facturación" />`,
+  })
+  class DividerHost {}
+
+  @Component({
+    standalone: true,
+    imports: [ChipComponent],
+    template: `<ui-chip label="Angular" removable />`,
+  })
+  class ChipHost {}
+
+  @Component({
+    standalone: true,
+    imports: [KbdComponent],
+    template: `<ui-kbd label="Ctrl" key="Control" />`,
+  })
+  class KbdHost {}
+
+  @Component({
+    standalone: true,
+    imports: [LinkComponent],
+    template: `<ui-link url="https://example.com" external>Documentación</ui-link>`,
+  })
+  class LinkHost {}
+
   /* ---------------------------------- tests ---------------------------------- */
 
   it('modal has no violations', async () => {
@@ -600,5 +660,33 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
 
   it('rating has no violations', async () => {
     await expectClean(createHost(RatingHost).nativeElement, 'ui-rating');
+  });
+
+  it('slider has no violations', async () => {
+    await expectClean(createHost(SliderHost).nativeElement, 'ui-slider');
+  });
+
+  it('range-slider has no violations', async () => {
+    await expectClean(createHost(RangeSliderHost).nativeElement, 'ui-range-slider');
+  });
+
+  it('alert has no violations', async () => {
+    await expectClean(createHost(AlertHost).nativeElement, 'ui-alert');
+  });
+
+  it('chip has no violations', async () => {
+    await expectClean(createHost(ChipHost).nativeElement, 'ui-chip');
+  });
+
+  it('kbd has no violations', async () => {
+    await expectClean(createHost(KbdHost).nativeElement, 'ui-kbd');
+  });
+
+  it('link has no violations', async () => {
+    await expectClean(createHost(LinkHost).nativeElement, 'ui-link');
+  });
+
+  it('divider has no violations', async () => {
+    await expectClean(createHost(DividerHost).nativeElement, 'ui-divider');
   });
 });

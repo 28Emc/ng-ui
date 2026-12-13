@@ -1,0 +1,46 @@
+import { Meta, Canvas, Controls, Source } from '@storybook/addon-docs/blocks';
+import * as DividerStories from './divider.stories';
+
+<Meta of={DividerStories} />
+
+# Divider
+
+Separador que reemplaza el marcado duplicado a mano (`h-px bg-border-default` en `context-menu`,
+`border-t border-default` en `menu-divider`). Usa el token `--color-default` para el trazo, así
+que respeta el tema claro y oscuro sin colores hardcodeados.
+
+<Canvas of={DividerStories.Default} />
+<Controls of={DividerStories.Default} />
+
+## Con etiqueta
+
+<Canvas of={DividerStories.WithLabel} />
+
+## Vertical
+
+El separador vertical se estira a la altura del contenedor flex donde se coloca.
+
+<Canvas of={DividerStories.Vertical} />
+
+## En contexto
+
+<Canvas of={DividerStories.InContext} />
+
+## Uso
+
+<Source
+  code={`<ui-divider />
+
+<ui-divider label="o" />
+
+<div class="flex h-24 items-center gap-4">
+  <span>Antes</span>
+  <ui-divider orientation="vertical" />
+  <span>Después</span>
+</div>`}
+  language="html"
+/>
+
+El elemento expone `role="separator"` y `aria-orientation`. La etiqueta es puramente visual
+cuando se usa `label`; si el separador necesita un nombre accesible propio, pasá `ariaLabel`.
+En orientación vertical el `label` se ignora.

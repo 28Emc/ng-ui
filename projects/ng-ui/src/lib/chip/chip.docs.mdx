@@ -1,0 +1,46 @@
+import { Meta, Canvas, Controls, Source } from '@storybook/addon-docs/blocks';
+import * as ChipStories from './chip.stories';
+
+<Meta of={ChipStories} />
+
+# Chip
+
+Etiqueta compacta para representar un valor seleccionado. `taginput` y `multiselect` la reutilizan
+en lugar de repetir el marcado de Tailwind que antes duplicaban.
+
+<Canvas of={ChipStories.Default} />
+<Controls of={ChipStories.Default} />
+
+## Variantes
+
+<Canvas of={ChipStories.Variants} />
+
+## Removible
+
+`removable` agrega un `<button type="button">` real con etiqueta accesible y emite `removed` en
+cada clic. El `mousedown` se cancela para que el campo que contiene el chip conserve el foco.
+
+<Canvas of={ChipStories.Removable} />
+
+## Con punto de color
+
+<Canvas of={ChipStories.WithIcon} />
+
+## Deshabilitado
+
+<Canvas of={ChipStories.Disabled} />
+
+## Uso
+
+<Source
+  code={`<ui-chip label="Opción" />
+<ui-chip label="Opción" variant="brand" />
+<ui-chip label="Opción" removable />
+<ui-chip label="Opción" [removable]="true" [disabled]="true" />
+<ui-chip label="Opción" [showIcon]="true" variant="success" />`}
+  language="html"
+/>
+
+El componente no añade roles artificiales: el texto es texto y el control de cierre es un botón
+nativo. `removeLabel` permite sobrescribir la etiqueta accesible, que por defecto es
+`Quitar <label>` (o su traducción según `LocaleService`).

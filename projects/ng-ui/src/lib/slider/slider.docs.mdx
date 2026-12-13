@@ -1,0 +1,52 @@
+import { Meta, Canvas, Controls, Source } from '@storybook/addon-docs/blocks';
+import * as SliderStories from './slider.stories';
+
+<Meta of={SliderStories} />
+
+# Slider
+
+Control numérico de valor único sobre un rango. Usa un `<input type="range">` nativo, por lo que
+conserva el teclado, el `step`, la semántica de accesibilidad y el rol `slider` del navegador.
+El riel muestra la parte recorrida en `brand-500` y el pulgar mantiene un anillo de foco visible.
+
+<Canvas of={SliderStories.Default} />
+<Controls of={SliderStories.Default} />
+
+## Tamaños
+
+<Canvas of={SliderStories.Sizes} />
+
+## Estados
+
+<Canvas of={SliderStories.Invalid} />
+<Canvas of={SliderStories.Disabled} />
+
+## Uso
+
+<Source
+  code={`<ui-slider
+  [value]="volume"
+  [min]="0"
+  [max]="100"
+  [step]="1"
+  size="md"
+  ariaLabel="Volumen"
+  (valueChange)="volume = $event"
+/>`}
+  language="html"
+/>
+
+Dentro de un `ui-field` el control hereda `aria-describedby`, `aria-required` y `aria-invalid`,
+igual que el resto de los campos del sistema.
+
+<Source
+  code={`<ui-field label="Volumen" hint="Entre 0 y 100">
+  <ui-slider [value]="volume" ariaLabel="Volumen" />
+</ui-field>`}
+  language="html"
+/>
+
+<Tip>
+  El valor se emite como `number`. En formularios reactivos o por plantilla funciona como
+  `ControlValueAccessor`, con `writeValue()` limitado al rango `[min, max]`.
+</Tip>

@@ -57,7 +57,12 @@ describe('MenuDividerComponent', () => {
   });
 
   it('renders a divider', () => {
-    const divider = fixture.nativeElement.querySelector('ui-menu-divider div') as HTMLElement;
-    expect(divider.classList.contains('border-t')).toBe(true);
+    const menuDivider = fixture.nativeElement.querySelector('ui-menu-divider') as HTMLElement;
+    const uiDivider = menuDivider.querySelector('ui-divider') as HTMLElement;
+    const divider = uiDivider.querySelector('.divider') as HTMLElement;
+    expect(divider).toBeTruthy();
+    expect(divider.classList.contains('is-horizontal')).toBe(true);
+    expect(divider.getAttribute('aria-orientation')).toBe('horizontal');
+    expect(uiDivider.classList.contains('my-1.5')).toBe(true);
   });
 });

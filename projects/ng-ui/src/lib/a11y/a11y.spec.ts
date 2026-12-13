@@ -51,6 +51,7 @@ import { RangeSliderComponent } from '../range-slider/range-slider.component';
 import { AlertComponent } from '../alert/alert.component';
 import { DividerComponent } from '../divider/divider.component';
 import { ChipComponent } from '../chip/chip.component';
+import { KbdComponent } from '../kbd/kbd.component';
 
 interface A11yViolation {
   id: string;
@@ -488,6 +489,13 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
   })
   class ChipHost {}
 
+  @Component({
+    standalone: true,
+    imports: [KbdComponent],
+    template: `<ui-kbd label="Ctrl" key="Control" />`,
+  })
+  class KbdHost {}
+
   /* ---------------------------------- tests ---------------------------------- */
 
   it('modal has no violations', async () => {
@@ -660,6 +668,10 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
 
   it('chip has no violations', async () => {
     await expectClean(createHost(ChipHost).nativeElement, 'ui-chip');
+  });
+
+  it('kbd has no violations', async () => {
+    await expectClean(createHost(KbdHost).nativeElement, 'ui-kbd');
   });
 
   it('divider has no violations', async () => {

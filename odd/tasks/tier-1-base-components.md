@@ -17,15 +17,15 @@ Branch: `feature/tier-1-base-components` · Delivery: work-unit commits on the f
 
 ## Tasks
 
-- [x] **T1** — `ui-slider` (S1, S2, S8, S9). Route: inline.
-- [x] **T2** — `ui-range-slider` (S1, S2, S8, S9). Route: inline.
-- [x] **T3** — `ui-alert` (S1, S3, S8, S9). Route: inline.
-- [ ] **T4** — `ui-divider` (S1, S4, S8, S9). Route: inline.
-- [ ] **T5** — `ui-chip` (S1, S5, S8, S9). Route: inline.
-- [ ] **T6** — `ui-kbd` (S1, S6, S8, S9). Route: inline.
-- [ ] **T7** — `ui-link` (S1, S7, S8, S9). Route: inline.
-- [ ] **T8** — Adopt the new primitives in `context-menu`, `menu-divider`, `taginput` and `multiselect` (S4, S5). Route: inline.
-- [ ] **T9** — Verify the whole branch: lint, format:check, build, test:coverage (S9). Route: inline.
+- [x] **T1** — `ui-slider` (S1, S2, S8, S9). Route: inline. Commit `1b97276`.
+- [x] **T2** — `ui-range-slider` (S1, S2, S8, S9). Route: inline. Commit `1f8e144`.
+- [x] **T3** — `ui-alert` (S1, S3, S8, S9). Route: inline. Commit `7896d2b`.
+- [x] **T4** — `ui-divider` (S1, S4, S8, S9). Route: inline. Commit `bbf6a7f`. Includes the divider side of T8.
+- [x] **T5** — `ui-chip` (S1, S5, S8, S9). Route: inline. Commit `57b4866`. Includes the chip side of T8.
+- [x] **T6** — `ui-kbd` (S1, S6, S8, S9). Route: inline. Commit `ccb0abe`.
+- [x] **T7** — `ui-link` (S1, S7, S8, S9). Route: inline. Commit `e4ad538`.
+- [x] **T8** — Adopt the new primitives in `context-menu`, `menu-divider`, `taginput` and `multiselect` (S4, S5). Route: inline. Delivered inside `bbf6a7f` and `57b4866`.
+- [x] **T9** — Verify the whole branch: lint, format:check, build, test:coverage (S9). Route: inline.
 
 ## Log
 
@@ -83,3 +83,52 @@ First component that adds genuinely new Tailwind utilities (`border-info/30`, `b
 Evidence: `alert.component.spec.ts` 8/8 pass; alert + `a11y.spec.ts` 47/47 pass (alert host clean); `pnpm lint` pass; `pnpm format:check` pass; `pnpm build` exit 0 with the expected additive `styles.css` update.
 
 Risk: item 3 (additive changes to the published `styles.css` surface) — mitigated because the change only adds classes the new component requires; no existing class or variable is removed.
+
+### L7 — T4 `ui-divider` + divider adoption
+
+Files: `divider/divider.component.ts`, `.component.spec.ts`, `.stories.ts`, `.docs.mdx`, `context-menu/context-menu.component.ts` + spec, `dropdown/menu-divider.component.ts`, `dropdown/menu-item.component.spec.ts`, `public-api.ts`, `a11y/a11y.spec.ts`, `styles.css`.
+
+Design: one `<div class="divider is-horizontal|is-vertical" role="separator">` with `aria-orientation`; the line color is `var(--color-default)`, the label uses `var(--color-muted)`. Vertical mode stretches to the flex container height.
+
+Defect caught before commit: the first adoption passed `orientation="vertical"` to the `context-menu` separators — a vertical line between rows of a vertical menu. Fixed to the default horizontal orientation and the original `mx-1 my-0.5` spacing moved onto the host; the specs now assert `aria-orientation="horizontal"` instead of only looking for `role="separator"`, which is what let the bug through.
+
+`context-menu` keeps `role="menu"`; `ui-menu-divider` now renders `ui-divider` with `my-1.5`.
+
+### L8 — T5 `ui-chip` + chip adoption
+
+Files: `chip/chip.component.ts`, `.component.spec.ts`, `.stories.ts`, `.docs.mdx`, `taginput/taginput.component.ts` + spec, `multiselect/multiselect.component.ts` + spec, `locale/locale.service.ts` (`remove` key), `public-api.ts`, `a11y/a11y.spec.ts`, `styles.css`.
+
+Design: presentational `<ui-chip>` with semantic variants, optional decorative dot, and a real `<button type="button">` closing control that cancels `mousedown` (so the field keeps focus) and emits `removed`. The accessible name is `removeLabel` or `LocaleService.translate('remove') + ' ' + label`. `disabled` disables the control and dims the chip.
+
+Defects found in the untracked draft and fixed:
+
+- The draft close control was a `ui-badge` with only `stopPropagation`, so `removed` never fired from ✕ and instead fired from clicking the chip body; it also used `lucideX` without importing it, so no icon rendered, and exposed a meaningless `removableChange`.
+- The draft had added a `remove` variant to the public `ui-badge` API only to serve the chip; reverted, the chip owns its own variant map.
+- `taginput` and `multiselect` specs had their removal coverage renamed into "renders tags/chips" tests. Restored: the specs now click `ui-chip button` and assert the value changed, plus the multiselect mousedown test asserts `defaultPrevented` and that the dropdown stays closed.
+- Both consumers pass `variant="brand"` to keep the previous brand-tinted look using tokens (the old markup used `dark:text-brand-400`).
+
+### L9 — T6 `ui-kbd`
+
+Files: `kbd/kbd.component.ts`, `.component.spec.ts`, `.stories.ts`, `.docs.mdx`, `public-api.ts`, `a11y/a11y.spec.ts`, `styles.css`.
+
+Design: renders a real `<kbd>` (the draft used a `<div>`, losing the semantic). `key` is the `KeyboardEvent.key` name that derives the variant — modifiers, delete/backspace, space, letters/tab — and an explicit `variant` overrides it. The draft's `key` union excluded letters even though the code tested `/^[A-Z]$/`. The `disabled` input and the non-existent "group container" from S6 were dropped: a key is not interactive, and combinations compose with plain markup.
+
+S6 wording is corrected here: combinations are a composition of `ui-kbd` tokens, not a second component.
+
+### L10 — T7 `ui-link`
+
+Files: `link/link.component.ts`, `.component.spec.ts`, `.stories.ts`, `.docs.mdx`, `locale/locale.service.ts` (`opensInNewTab` key), `public-api.ts`, `a11y/a11y.spec.ts`, `styles.css`.
+
+Design: `<a>` with projected content, optional `url` or `routerUrl` (`RouterLink` wins when set), variants, and an `external` affordance that sets `target="_blank"` + `rel="noopener noreferrer"` and adds an `sr-only` "opens in a new tab" hint. `disabled` sets `aria-disabled`, `tabindex="-1"` and cancels the click.
+
+Defects fixed from the draft: unused `label` input (content is projected), `target="_blank"` as the default with no `rel` coupling, and `a { color: currentColor }` in component styles overriding every variant hover. `href` binds as an attribute so an empty `url` leaves no `href=""`.
+
+### L11 — T8 adoption corrections
+
+Beyond the chip and divider adoptions described above: `LucideX` was removed from both consumers' imports (NG8113 unused import), `removeChip` no longer needs the event, and `menu-divider` no longer passes an empty `label` (an empty string already means "no label").
+
+### L12 — T9 verification
+
+`pnpm tw:build` regenerated `styles.css` at each component commit, so the drift check passes per commit. `pnpm lint` pass; `pnpm format:check` pass; `pnpm build` exit 0; `pnpm test:coverage` 75 files passed + 1 skipped, 882 tests passed + 7 skipped, coverage statements 95.82 / branches 91.67 / functions 92.62 / lines 97.02 against floors 89/90/77/90 — floors unchanged.
+
+Risk: item 3 — `ui-menu-divider` and the `context-menu` separator DOM change, and `taginput`/`multiselect` chip DOM changes. Both patterns are replaced in place with specs pinning the observable behavior (`aria-orientation`, `removed` payload, field value after removal, focus retention); no public class or token is removed.

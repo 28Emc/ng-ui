@@ -6,43 +6,46 @@ What the library has today, what is missing, and in what order to build it.
 
 - The **code is the source of truth**. Anything here that contradicts `projects/ng-ui/src/public-api.ts` is a bug in this document.
 - A component "exists" only if it is exported from `public-api.ts`. Directories without an export are internal.
-- Last verified against the code: **2026-12-12**.
+- Last verified against the code: **2026-12-13**.
 
 ## 1. Verified current state
 
-`projects/ng-ui/src/lib` holds **49 directories**: 45 component/feature directories plus `a11y/`, `locale/`, `styles/` and `utils/`. `public-api.ts` exposes **81 export statements**, covering roughly 70 components, directives and services.
+`projects/ng-ui/src/lib` holds **56 directories**: 52 component/feature directories plus `a11y/`, `locale/`, `styles/` and `utils/`. `public-api.ts` exposes **88 export statements**, covering roughly 77 components, directives and services.
 
 | Area             | Shipped                                                                                                                                                                 |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Form inputs**  | input, textarea, select, masked-input, combobox, multiselect, taginput, datepicker, timepicker, daterangepicker, otp-input, password-strength-meter                     |
-| **Selection**    | checkbox, radio + radio-group, switch, rating                                                                                                                           |
+| **Selection**    | checkbox, radio + radio-group, switch, rating, slider + range-slider                                                                                                    |
 | **Form layout**  | field, label, field-error, form-section, `FieldBase`                                                                                                                    |
-| **Navigation**   | breadcrumb, sidebar, tabs, stepper, pagination, tree-view, accordion                                                                                                    |
+| **Navigation**   | breadcrumb, sidebar, tabs, stepper, pagination, tree-view, accordion, link                                                                                              |
 | **Overlays**     | modal, confirm-modal, drawer, popover, dropdown (+menu-item, menu-divider), tooltip, context-menu                                                                       |
-| **Feedback**     | toast + ToastService, badge, spinner, skeleton, page-loader, empty-state, progress, skip-link                                                                           |
+| **Feedback**     | toast + ToastService, alert, badge, spinner, skeleton, page-loader, empty-state, progress, skip-link                                                                    |
 | **Data display** | card (+header/body), stat-card, expandable-card, table, infinite-scroll-table, virtual-scroll-list, drag-drop-list, carousel, image, file-upload, avatar + avatar-group |
+| **Primitives**   | divider, chip, kbd                                                                                                                                                      |
 | **Utilities**    | screen-reader-only, copy-to-clipboard-button, theme-switcher + ThemeService, LocaleService, `cn`, focus utilities, `ui-icon`                                            |
 
 ### Corrections to the previous roadmap
 
 The previous version of this file (2026-08-10) was wrong on four points. Recorded here so the mistake is not repeated:
 
-| Previous claim                                                          | Reality                                       |
-| ----------------------------------------------------------------------- | --------------------------------------------- |
-| Sparkline "implemented"                                                 | Never existed. Deferred by decision (see §3). |
-| File Upload listed as "next step"                                       | Shipped: `file-upload/`.                      |
-| Image, Carousel, Tree View, OTP Input, Context Menu listed as "missing" | All five are shipped and exported.            |
-| Slider and ColorPicker marked "pendiente"                               | Still true — genuinely missing.               |
+| Previous claim                                                          | Reality                                                        |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Sparkline "implemented"                                                 | Never existed. Deferred by decision (see §3).                  |
+| File Upload listed as "next step"                                       | Shipped: `file-upload/`.                                       |
+| Image, Carousel, Tree View, OTP Input, Context Menu listed as "missing" | All five are shipped and exported.                             |
+| Slider marked "pendiente"                                               | False since 1.4.0 — `ui-slider` and `ui-range-slider` shipped. |
 
 ## 2. What is genuinely missing
 
-`ui-slider`, `ui-color-picker`, `ui-command-palette`, `ui-alert`, `ui-divider`, `ui-chip`, `ui-kbd`, `ui-link`, `ui-segmented-control`, `ui-timeline`, `ui-descriptions`, `ui-data-table`, `ui-navbar`, `ui-bottom-sheet`.
+`ui-color-picker`, `ui-command-palette`, `ui-segmented-control`, `ui-timeline`, `ui-descriptions`, `ui-data-table`, `ui-navbar`, `ui-bottom-sheet`.
 
 ## 3. Component map
 
 Ordered by return on effort, not by ambition. Tier 1 items are small and unblock composition; Tier 3 items are large and need a settled base.
 
 ### Tier 1 — Base holes that break composition today
+
+Status: **shipped in 1.4.0**. The table stays as the rationale that justified the work.
 
 | #   | Component                       | Why the catalog needs it                                                                                                                                                         | Reuses                                             | Size |
 | --- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ---- |

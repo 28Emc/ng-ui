@@ -15,13 +15,15 @@ import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import { filter } from 'rxjs';
 import { cn } from '../utils/cn';
-import { UiIconComponent } from '../icon/ui-icon.component';
+import { UiIconComponent, type UiIconName } from '../icon/ui-icon.component';
 import { DividerComponent } from '../divider/divider.component';
+import type { LucideIcon } from '@lucide/angular';
 
 export interface UiContextMenuItem {
   id: string;
   label?: string;
-  icon?: string;
+  /** A registered name from `UI_ICON_MAP` or any `@lucide/angular` icon component. */
+  icon?: UiIconName | LucideIcon;
   disabled?: boolean;
   danger?: boolean;
   shortcut?: string;
@@ -68,7 +70,12 @@ export interface UiContextMenuItem {
             >
               <span data-ctx-icon class="flex w-4 shrink-0 items-center justify-center">
                 @if (item.icon) {
-                  <ui-icon [name]="item.icon" [size]="14" [strokeWidth]="2" />
+                  <ui-icon
+                    [name]="iconName(item.icon)"
+                    [icon]="iconComponent(item.icon)"
+                    [size]="14"
+                    [strokeWidth]="2"
+                  />
                 }
               </span>
               <span class="min-w-0 flex-1 text-left truncate">{{ item.label }}</span>
@@ -115,6 +122,14 @@ export class ContextMenuComponent {
       item.disabled && 'cursor-not-allowed opacity-50 hover:bg-transparent',
       item.class,
     );
+  }
+
+  protected iconName(icon: UiContextMenuItem['icon']): UiIconName | '' {
+    return typeof icon === 'string' ? icon : '';
+  }
+
+  protected iconComponent(icon: UiContextMenuItem['icon']): LucideIcon | null {
+    return typeof icon === 'string' || !icon ? null : icon;
   }
 
   protected onContextMenu(event: MouseEvent): void {

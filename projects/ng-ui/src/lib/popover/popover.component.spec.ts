@@ -174,4 +174,17 @@ describe('PopoverComponent', () => {
     // The trigger is excluded from outside-pointer close handling.
     expect(panel()).toBeTruthy();
   });
+
+  it('tears down an open panel on destroy without emitting a destroyed output', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    trigger().click();
+    fixture.detectChanges();
+    expect(panel()).toBeTruthy();
+
+    fixture.destroy();
+
+    expect(panel()).toBeNull();
+    expect(warn.mock.calls.map((call) => String(call[0])).join('\n')).not.toContain('953');
+    warn.mockRestore();
+  });
 });

@@ -16,7 +16,8 @@ export type UiStringKey =
   | 'skipToContent'
   | 'rangeStart'
   | 'rangeEnd'
-  | 'remove';
+  | 'remove'
+  | 'opensInNewTab';
 
 const DEFAULT_LOCALE = 'es-PE';
 const MONDAY_2026 = new Date(2026, 7, 3);
@@ -55,6 +56,7 @@ const UI_STRINGS: Record<string, Partial<Record<UiStringKey, string>>> = {
     rangeStart: 'Valor mínimo',
     rangeEnd: 'Valor máximo',
     remove: 'Quitar',
+    opensInNewTab: 'Abre en una pestaña nueva',
   },
   en: {
     selectDate: 'Select date',
@@ -72,6 +74,7 @@ const UI_STRINGS: Record<string, Partial<Record<UiStringKey, string>>> = {
     rangeStart: 'Minimum value',
     rangeEnd: 'Maximum value',
     remove: 'Remove',
+    opensInNewTab: 'Opens in a new tab',
   },
 };
 

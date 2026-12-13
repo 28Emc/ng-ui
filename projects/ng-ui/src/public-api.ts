@@ -72,6 +72,7 @@ export * from './lib/alert/alert.component';
 export * from './lib/divider/divider.component';
 export * from './lib/chip/chip.component';
 export * from './lib/kbd/kbd.component';
+export * from './lib/link/link.component';
 export * from './lib/pagination/pagination.component';
 export * from './lib/combobox/combobox.component';
 export * from './lib/multiselect/multiselect.component';

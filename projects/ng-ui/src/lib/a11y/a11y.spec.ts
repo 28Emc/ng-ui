@@ -52,6 +52,7 @@ import { AlertComponent } from '../alert/alert.component';
 import { DividerComponent } from '../divider/divider.component';
 import { ChipComponent } from '../chip/chip.component';
 import { KbdComponent } from '../kbd/kbd.component';
+import { LinkComponent } from '../link/link.component';
 
 interface A11yViolation {
   id: string;
@@ -496,6 +497,13 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
   })
   class KbdHost {}
 
+  @Component({
+    standalone: true,
+    imports: [LinkComponent],
+    template: `<ui-link url="https://example.com" external>Documentación</ui-link>`,
+  })
+  class LinkHost {}
+
   /* ---------------------------------- tests ---------------------------------- */
 
   it('modal has no violations', async () => {
@@ -672,6 +680,10 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
 
   it('kbd has no violations', async () => {
     await expectClean(createHost(KbdHost).nativeElement, 'ui-kbd');
+  });
+
+  it('link has no violations', async () => {
+    await expectClean(createHost(LinkHost).nativeElement, 'ui-link');
   });
 
   it('divider has no violations', async () => {

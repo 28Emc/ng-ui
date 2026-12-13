@@ -100,7 +100,8 @@ describe('ChipComponent', () => {
     button?.click();
     fixture.detectChanges();
     expect(host.removedCount).toBe(0);
-    expect(chip().classList.contains('opacity-50')).toBe(true);
+    expect(chip().classList.contains('text-muted')).toBe(true);
+    expect(chip().classList.contains('opacity-50')).toBe(false);
   });
 
   it('renders a decorative icon only when requested', () => {

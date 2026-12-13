@@ -33,7 +33,7 @@ pestaña con un texto sólo para lectores de pantalla.
 ## Uso
 
 <Source
-  code={`<ui-link>Enlace normal</ui-link>
+  code={`<ui-link url="/inicio">Enlace normal</ui-link>
 
 <ui-link variant="primary" url="/facturacion">Facturación</ui-link>
 
@@ -45,5 +45,7 @@ pestaña con un texto sólo para lectores de pantalla.
 language="html"
 />
 
-`routerUrl` tiene prioridad sobre `url` y se aplica con `RouterLink`. Un enlace `disabled` conserva
-la semántica de ancla pero expone `aria-disabled="true"`, recibe `tabindex="-1"` y cancela el clic.
+Pasá siempre `url` o `routerUrl`: sin ninguna de las dos el componente renderiza un ancla sin `href`,
+que para el árbol de accesibilidad no es un enlace. `routerUrl` tiene prioridad sobre `url` y se aplica
+con `RouterLink`. Un enlace `disabled` conserva la semántica de ancla pero expone `aria-disabled="true"`,
+recibe `tabindex="-1"`, adopta la paleta atenuada y cancela el clic.

@@ -111,5 +111,7 @@ describe('LinkComponent', () => {
     anchor().dispatchEvent(event);
     expect(event.defaultPrevented).toBe(true);
     expect(host.clickedCount).toBe(0);
+    expect(anchor().classList.contains('text-muted')).toBe(true);
+    expect(anchor().classList.contains('opacity-50')).toBe(false);
   });
 });

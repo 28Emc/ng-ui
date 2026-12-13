@@ -106,8 +106,7 @@ export class LinkComponent {
     cn(
       'inline-flex items-center rounded-sm underline underline-offset-4',
       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50',
-      VARIANT_CLASSES[this.variant()],
-      this.disabled() && 'cursor-not-allowed opacity-50',
+      this.disabled() ? 'cursor-not-allowed text-muted' : VARIANT_CLASSES[this.variant()],
     ),
   );
 

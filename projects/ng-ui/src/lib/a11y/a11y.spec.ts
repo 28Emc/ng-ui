@@ -49,6 +49,7 @@ import { RatingComponent } from '../rating/rating.component';
 import { SliderComponent } from '../slider/slider.component';
 import { RangeSliderComponent } from '../range-slider/range-slider.component';
 import { AlertComponent } from '../alert/alert.component';
+import { DividerComponent } from '../divider/divider.component';
 
 interface A11yViolation {
   id: string;
@@ -472,6 +473,13 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
   })
   class AlertHost {}
 
+  @Component({
+    standalone: true,
+    imports: [DividerComponent],
+    template: `<ui-divider label="o" ariaLabel="Sección de facturación" />`,
+  })
+  class DividerHost {}
+
   /* ---------------------------------- tests ---------------------------------- */
 
   it('modal has no violations', async () => {
@@ -640,5 +648,9 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
 
   it('alert has no violations', async () => {
     await expectClean(createHost(AlertHost).nativeElement, 'ui-alert');
+  });
+
+  it('divider has no violations', async () => {
+    await expectClean(createHost(DividerHost).nativeElement, 'ui-divider');
   });
 });

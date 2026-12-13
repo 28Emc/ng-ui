@@ -16,6 +16,7 @@ import { TemplatePortal } from '@angular/cdk/portal';
 import { filter } from 'rxjs';
 import { cn } from '../utils/cn';
 import { UiIconComponent } from '../icon/ui-icon.component';
+import { DividerComponent } from '../divider/divider.component';
 
 export interface UiContextMenuItem {
   id: string;
@@ -31,7 +32,7 @@ export interface UiContextMenuItem {
 @Component({
   selector: 'ui-context-menu',
   standalone: true,
-  imports: [UiIconComponent],
+  imports: [UiIconComponent, DividerComponent],
   template: `
     <div
       #trigger
@@ -54,7 +55,7 @@ export interface UiContextMenuItem {
       >
         @for (item of items(); track item.id) {
           @if (item.separator) {
-            <div role="separator" class="mx-1 my-0.5 h-px bg-border-default"></div>
+            <ui-divider class="mx-1 my-0.5" />
           } @else {
             <button
               type="button"

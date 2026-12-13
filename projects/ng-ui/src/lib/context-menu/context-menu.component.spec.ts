@@ -118,7 +118,9 @@ describe('ContextMenuComponent', () => {
   it('renders separators and role menu', () => {
     open();
 
-    expect(panel()!.querySelector('[role="separator"]')).not.toBeNull();
+    const separator = panel()!.querySelector('[role="separator"]');
+    expect(separator).not.toBeNull();
+    expect(separator!.getAttribute('aria-orientation')).toBe('horizontal');
     expect(panel()!.getAttribute('role')).toBe('menu');
   });
 

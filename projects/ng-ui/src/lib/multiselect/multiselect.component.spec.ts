@@ -52,6 +52,7 @@ describe('MultiSelectComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [MultiSelectHost, MultiSelectHostNoCva],
+      providers: [LocaleService],
     }).compileComponents();
     fixture = TestBed.createComponent(MultiSelectHost);
     host = fixture.componentInstance;

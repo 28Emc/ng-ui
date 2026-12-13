@@ -3,6 +3,7 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { ComboboxComponent } from './combobox.component';
+import { LocaleService } from '../locale/locale.service';
 
 const OPTIONS = [
   { label: 'Angular', value: 'angular' },
@@ -37,7 +38,10 @@ describe('ComboboxComponent', () => {
   let host: ComboboxHost;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [ComboboxHost] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [ComboboxHost],
+      providers: [LocaleService],
+    }).compileComponents();
     fixture = TestBed.createComponent(ComboboxHost);
     host = fixture.componentInstance;
     fixture.detectChanges();

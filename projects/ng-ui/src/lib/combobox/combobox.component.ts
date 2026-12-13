@@ -21,6 +21,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { LucideChevronDown, LucideSearch } from '@lucide/angular';
 import { cn } from '../utils/cn';
 import { FIELD_CLASSES, FIELD_INVALID_CLASSES } from '../input/field-base';
+import { LocaleService } from '../locale/locale.service';
 
 export type ComboboxOption = string | { label: string; value: string };
 
@@ -105,6 +106,7 @@ export class ComboboxComponent implements ControlValueAccessor {
   readonly options = input<ComboboxOption[]>([]);
   readonly placeholder = input('');
   readonly id = input<string>();
+  readonly locale = inject(LocaleService);
   readonly name = input<string>();
   readonly invalid = input(false, { transform: booleanAttribute });
   readonly disabled = input(false, { transform: booleanAttribute });
@@ -167,6 +169,7 @@ export class ComboboxComponent implements ControlValueAccessor {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.close());
+    this.locale = inject(LocaleService);
   }
 
   @HostListener('document:pointerdown', ['$event'])

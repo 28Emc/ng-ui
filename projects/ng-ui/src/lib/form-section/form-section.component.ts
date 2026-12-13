@@ -2,6 +2,8 @@ import { Component, computed, input, booleanAttribute } from '@angular/core';
 import { LucideCircleAlert } from '@lucide/angular';
 import { cn } from '../utils/cn';
 
+let formSectionTitleUid = 0;
+
 @Component({
   selector: 'ui-form-section',
   standalone: true,
@@ -32,7 +34,7 @@ export class FormSectionComponent {
   readonly invalid = input(false, { transform: booleanAttribute });
   readonly error = input<string | null>(null);
 
-  protected readonly titleId = `ui-form-section-title-${Math.random().toString(36).slice(2, 9)}`;
+  protected readonly titleId = `ui-form-section-title-${++formSectionTitleUid}`;
 
   protected readonly classes = computed(() =>
     cn(

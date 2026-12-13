@@ -1,6 +1,8 @@
 import { Component, computed, forwardRef, signal, input, booleanAttribute } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { cn } from '../utils/cn';
+
+let radioGroupUid = 0;
 import { RADIO_GROUP_CONTEXT } from './radio-group.token';
 
 @Component({
@@ -45,8 +47,8 @@ export class RadioGroupComponent implements ControlValueAccessor {
   readonly label = input('');
   readonly disabled = input(false, { transform: booleanAttribute });
 
-  private readonly uid = `ui-radio-group-${Math.random().toString(36).slice(2, 9)}`;
-  protected readonly labelId = `ui-radiogroup-label-${this.uid}`;
+  private readonly groupId = `ui-radio-group-${++radioGroupUid}`;
+  protected readonly labelId = `ui-radiogroup-label-${this.groupId}`;
 
   protected readonly selectedValue = signal<string | null>(null);
   protected readonly formDisabled = signal(false);

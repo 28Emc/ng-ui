@@ -20,6 +20,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { LucideChevronDown, LucideClock } from '@lucide/angular';
 import { cn } from '../utils/cn';
 import { FIELD_CLASSES, FIELD_INVALID_CLASSES } from '../input/field-base';
+import { LocaleService } from '../locale/locale.service';
 
 export type TimeValue = string | null;
 export type TimeFormat = '12' | '24';
@@ -111,6 +112,7 @@ function parseTimeText(text: string): string | null {
       useExisting: forwardRef(() => TimePickerComponent),
       multi: true,
     },
+    LocaleService,
   ],
   template: `
     <div class="relative">
@@ -234,6 +236,7 @@ function parseTimeText(text: string): string | null {
 })
 export class TimePickerComponent implements ControlValueAccessor {
   readonly value = model<string | null>(null);
+  readonly locale = inject(LocaleService);
   readonly placeholder = input('');
   readonly format = input<string>();
   readonly min = input<string>();
@@ -325,6 +328,7 @@ export class TimePickerComponent implements ControlValueAccessor {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.close());
+    this.locale = inject(LocaleService);
   }
 
   writeValue(value: string | null): void {

@@ -1,6 +1,8 @@
 import { Component, computed, input, viewChild, booleanAttribute } from '@angular/core';
 import { TemplateRef } from '@angular/core';
 
+let tabUid = 0;
+
 @Component({
   selector: 'ui-tab',
   standalone: true,
@@ -12,5 +14,5 @@ export class TabComponent {
   readonly contentTpl = viewChild.required<TemplateRef<unknown>>('content');
 
   // Internal ID for accessibility
-  readonly id = computed(() => `ui-tab-${Math.random().toString(36).slice(2, 9)}`);
+  readonly id = computed(() => `ui-tab-${++tabUid}`);
 }

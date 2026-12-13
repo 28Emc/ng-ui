@@ -17,7 +17,11 @@ export type UiStringKey =
   | 'rangeStart'
   | 'rangeEnd'
   | 'remove'
-  | 'opensInNewTab';
+  | 'opensInNewTab'
+  | 'timepickerSelectHour'
+  | 'timepickerToggleHour'
+  | 'comboboxToggleOptions'
+  | 'multiselectToggleOptions';
 
 const DEFAULT_LOCALE = 'es-PE';
 const MONDAY_2026 = new Date(2026, 7, 3);
@@ -57,6 +61,10 @@ const UI_STRINGS: Record<string, Partial<Record<UiStringKey, string>>> = {
     rangeEnd: 'Valor máximo',
     remove: 'Quitar',
     opensInNewTab: 'Abre en una pestaña nueva',
+    timepickerSelectHour: 'Seleccionar hora',
+    timepickerToggleHour: 'Alternar hora',
+    comboboxToggleOptions: 'Alternar opciones',
+    multiselectToggleOptions: 'Alternar opciones',
   },
   en: {
     selectDate: 'Select date',
@@ -75,6 +83,10 @@ const UI_STRINGS: Record<string, Partial<Record<UiStringKey, string>>> = {
     rangeEnd: 'Maximum value',
     remove: 'Remove',
     opensInNewTab: 'Opens in a new tab',
+    timepickerSelectHour: 'Select hour',
+    timepickerToggleHour: 'Toggle hour',
+    comboboxToggleOptions: 'Toggle options',
+    multiselectToggleOptions: 'Toggle options',
   },
 };
 

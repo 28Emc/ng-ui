@@ -22,6 +22,7 @@ import { LucideCheck, LucideChevronDown, LucideSearch } from '@lucide/angular';
 import { ChipComponent } from '../chip/chip.component';
 import { cn } from '../utils/cn';
 import { FIELD_CLASSES, FIELD_INVALID_CLASSES } from '../input/field-base';
+import { LocaleService } from '../locale/locale.service';
 
 export type MultiSelectOption = string | { label: string; value: string; disabled?: boolean };
 
@@ -43,6 +44,7 @@ let uidCounter = 0;
       useExisting: forwardRef(() => MultiSelectComponent),
       multi: true,
     },
+    LocaleService,
   ],
   template: `
     <div class="relative">
@@ -143,6 +145,7 @@ export class MultiSelectComponent implements ControlValueAccessor {
   readonly id = input<string>();
   readonly name = input<string>();
   readonly ariaLabel = input('Seleccionar opciones');
+  readonly locale = inject(LocaleService);
   readonly invalid = input(false, { transform: booleanAttribute });
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly maxVisibleOptions = input(6);
@@ -230,6 +233,7 @@ export class MultiSelectComponent implements ControlValueAccessor {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.close());
+    this.locale = inject(LocaleService);
   }
 
   writeValue(value: string[] | null): void {

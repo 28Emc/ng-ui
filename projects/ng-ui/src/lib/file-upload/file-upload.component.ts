@@ -23,6 +23,8 @@ import { ProgressComponent } from '../progress/progress.component';
 import { ToastService } from '../toast/toast.service';
 import { cn } from '../utils/cn';
 
+let fileUploadUid = 0;
+
 export type UiUploadStatus = 'pending' | 'uploading' | 'success' | 'error';
 
 export interface UiUploadFile {
@@ -104,7 +106,7 @@ export function fileSizeLabel(bytes: number): string {
 
 export function buildUploadFile(file: File, previewUrl?: string): UiUploadFile {
   return {
-    id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+    id: `${Date.now()}-${++fileUploadUid}`,
     name: file.name,
     size: file.size,
     type: file.type,

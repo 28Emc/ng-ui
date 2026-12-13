@@ -56,6 +56,7 @@ export default meta;
 type Story = StoryObj<LinkComponent>;
 
 export const Default: Story = {
+  args: { url: '#' },
   play: async ({ canvasElement }) => {
     const link = within(canvasElement).getByRole('link');
     await expect(link).toBeInTheDocument();
@@ -65,11 +66,11 @@ export const Default: Story = {
 export const Variants: Story = {
   render: () => ({
     template: `<div class="flex flex-col gap-2">
-      <ui-link>Default</ui-link>
-      <ui-link variant="primary">Primary</ui-link>
-      <ui-link variant="secondary">Secondary</ui-link>
-      <ui-link variant="danger">Danger</ui-link>
-      <ui-link variant="link">Link</ui-link>
+      <ui-link url="#">Default</ui-link>
+      <ui-link variant="primary" url="#">Primary</ui-link>
+      <ui-link variant="secondary" url="#">Secondary</ui-link>
+      <ui-link variant="danger" url="#">Danger</ui-link>
+      <ui-link variant="link" url="#">Link</ui-link>
     </div>`,
   }),
 };

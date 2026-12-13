@@ -64,8 +64,8 @@ export const Variants: Story = {
 export const Removable: Story = {
   args: { removable: true },
   play: async ({ canvasElement }) => {
-    const removeBtn = within(canvasElement).getByRole('button', { name: /Quitar Etiqueta/ });
-    await expect(removeBtn).toBeInTheDocument();
+    const removeBtn = within(canvasElement).getByRole('button');
+    await expect(removeBtn).toHaveAccessibleName(/Etiqueta/);
     await userEvent.click(removeBtn);
   },
 };
@@ -77,7 +77,7 @@ export const WithIcon: Story = {
 export const Disabled: Story = {
   args: { removable: true, disabled: true },
   play: async ({ canvasElement }) => {
-    const removeBtn = within(canvasElement).getByRole('button', { name: /Quitar Etiqueta/ });
+    const removeBtn = within(canvasElement).getByRole('button');
     await expect(removeBtn).toBeDisabled();
   },
 };

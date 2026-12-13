@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { within, expect } from 'storybook/test';
+import { within, expect, userEvent, waitFor } from 'storybook/test';
 import { AlertComponent } from './alert.component';
 
 const meta: Meta<AlertComponent> = {
@@ -64,8 +64,10 @@ export const Dismissible: Story = {
     await expect(alert).toBeInTheDocument();
 
     const close = within(alert).getByRole('button');
-    await close.click();
+    await userEvent.click(close);
 
-    await expect(within(canvasElement).queryByRole('status')).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(within(canvasElement).queryByRole('status')).not.toBeInTheDocument();
+    });
   },
 };

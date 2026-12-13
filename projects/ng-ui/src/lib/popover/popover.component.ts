@@ -84,9 +84,13 @@ export class PopoverComponent {
 
   private overlayRef: OverlayRef | null = null;
   private closing = false;
+  private destroyed = false;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.close());
+    inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true;
+      this.disposeOverlay();
+    });
   }
 
   protected toggle(): void {
@@ -148,12 +152,7 @@ export class PopoverComponent {
     if (this.closing) return;
     this.closing = true;
     const wasOpen = this.open();
-    const ref = this.overlayRef;
-    this.overlayRef = null;
-    if (ref) {
-      ref.detach();
-      ref.dispose();
-    }
+    this.disposeOverlay();
     this.open.set(false);
     this.closing = false;
     if (wasOpen) {
@@ -161,14 +160,18 @@ export class PopoverComponent {
     }
   }
 
+  private disposeOverlay(): void {
+    const ref = this.overlayRef;
+    this.overlayRef = null;
+    ref?.dispose();
+  }
+
   private onOverlayDetached(): void {
-    if (this.open()) {
-      this.open.set(false);
-      if (this.overlayRef) {
-        this.overlayRef.dispose();
-        this.overlayRef = null;
-      }
-    }
+    // On destroy the overlay is disposed directly, and a model write would emit into
+    // a destroyed OutputRef (NG0953). The closing path already owns its model update.
+    if (this.destroyed || this.closing) return;
+    this.disposeOverlay();
+    this.open.set(false);
   }
 
   private isTrigger(target: EventTarget | null): boolean {

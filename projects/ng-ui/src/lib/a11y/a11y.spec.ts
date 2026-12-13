@@ -50,6 +50,7 @@ import { SliderComponent } from '../slider/slider.component';
 import { RangeSliderComponent } from '../range-slider/range-slider.component';
 import { AlertComponent } from '../alert/alert.component';
 import { DividerComponent } from '../divider/divider.component';
+import { ChipComponent } from '../chip/chip.component';
 
 interface A11yViolation {
   id: string;
@@ -480,6 +481,13 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
   })
   class DividerHost {}
 
+  @Component({
+    standalone: true,
+    imports: [ChipComponent],
+    template: `<ui-chip label="Angular" removable />`,
+  })
+  class ChipHost {}
+
   /* ---------------------------------- tests ---------------------------------- */
 
   it('modal has no violations', async () => {
@@ -648,6 +656,10 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
 
   it('alert has no violations', async () => {
     await expectClean(createHost(AlertHost).nativeElement, 'ui-alert');
+  });
+
+  it('chip has no violations', async () => {
+    await expectClean(createHost(ChipHost).nativeElement, 'ui-chip');
   });
 
   it('divider has no violations', async () => {

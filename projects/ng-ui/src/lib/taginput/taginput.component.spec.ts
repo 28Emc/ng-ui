@@ -45,9 +45,9 @@ describe('TagInputComponent', () => {
   }
 
   function chips(): string[] {
-    return Array.from(
-      fixture.nativeElement.querySelectorAll('span button[aria-label^="Quitar"]'),
-    ).map((b) => (b as HTMLButtonElement).getAttribute('aria-label')?.replace('Quitar ', '') ?? '');
+    return Array.from(fixture.nativeElement.querySelectorAll('ui-chip') as HTMLElement[]).map(
+      (c) => c.textContent?.trim() ?? '',
+    );
   }
 
   function typeAndCommit(text: string, key = 'Enter'): void {
@@ -106,13 +106,27 @@ describe('TagInputComponent', () => {
     expect((comp() as any).error()).toContain('ya existe');
   });
 
-  it('removes a tag via its chip button', async () => {
+  it('renders tags as chips', async () => {
     host.value.set(['angular', 'react']);
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    const buttons = fixture.nativeElement.querySelectorAll('button[aria-label^="Quitar"]');
-    (buttons[0] as HTMLButtonElement).click();
+    const chips = fixture.nativeElement.querySelectorAll('ui-chip');
+    expect(chips.length).toBe(2);
+    expect(chips[0].textContent).toContain('angular');
+    expect(chips[1].textContent).toContain('react');
+  });
+
+  it('removes a tag when its chip close button is clicked', async () => {
+    host.value.set(['angular', 'react']);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const buttons = fixture.nativeElement.querySelectorAll(
+      'ui-chip button',
+    ) as NodeListOf<HTMLButtonElement>;
+    expect(buttons.length).toBe(2);
+    buttons[0].click();
     fixture.detectChanges();
     expect(host.value()).toEqual(['react']);
   });
@@ -179,7 +193,7 @@ describe('TagInputComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    const chip = fixture.nativeElement.querySelector('span[class*="rounded-md"]') as HTMLElement;
+    const chip = fixture.nativeElement.querySelector('ui-chip') as HTMLElement;
     const event = new MouseEvent('click', { bubbles: true, cancelable: true });
     chip.dispatchEvent(event);
     fixture.detectChanges();

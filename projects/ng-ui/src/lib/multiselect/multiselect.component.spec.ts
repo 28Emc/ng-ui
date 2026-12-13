@@ -3,6 +3,7 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { MultiSelectComponent, MultiSelectOption } from './multiselect.component';
+import { LocaleService } from '../locale/locale.service';
 
 const OPTIONS: MultiSelectOption[] = [
   { label: 'Angular', value: 'angular' },
@@ -46,6 +47,7 @@ class MultiSelectHostNoCva {
 describe('MultiSelectComponent', () => {
   let fixture: ComponentFixture<MultiSelectHost>;
   let host: MultiSelectHost;
+  let locale: LocaleService;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -53,6 +55,7 @@ describe('MultiSelectComponent', () => {
     }).compileComponents();
     fixture = TestBed.createComponent(MultiSelectHost);
     host = fixture.componentInstance;
+    locale = TestBed.inject(LocaleService);
     fixture.detectChanges();
   });
 
@@ -150,11 +153,9 @@ describe('MultiSelectComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    const chipButtons = Array.from(
-      fixture.nativeElement.querySelectorAll('button[aria-label^="Quitar"]'),
-    ) as HTMLButtonElement[];
-    expect(chipButtons.length).toBe(2);
-    expect(chipButtons[0].getAttribute('aria-label')).toBe('Quitar Angular');
+    const chips = fixture.nativeElement.querySelectorAll('ui-chip');
+    expect(chips.length).toBe(2);
+    expect(chips[0].textContent).toContain('Angular');
   });
 
   it('collapses chips beyond maxChips with a counter', async () => {
@@ -162,9 +163,9 @@ describe('MultiSelectComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    const chipButtons = fixture.nativeElement.querySelectorAll('button[aria-label^="Quitar"]');
+    const chips = fixture.nativeElement.querySelectorAll('ui-chip');
+    expect(chips.length).toBe(3);
     const container = input().closest('div') as HTMLElement;
-    expect(chipButtons.length).toBe(3);
     expect(container.textContent).toContain('+1');
   });
 
@@ -174,8 +175,10 @@ describe('MultiSelectComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     const chipButtons = Array.from(
-      fixture.nativeElement.querySelectorAll('button[aria-label^="Quitar"]'),
+      fixture.nativeElement.querySelectorAll('ui-chip button'),
     ) as HTMLButtonElement[];
+    expect(chipButtons.length).toBe(2);
+    expect(chipButtons[0].getAttribute('aria-label')).toBe(`${locale.translate('remove')} Angular`);
     chipButtons[0].click();
     fixture.detectChanges();
     expect(host.value()).toEqual(['react']);
@@ -184,9 +187,9 @@ describe('MultiSelectComponent', () => {
   it('reflects a programmatic value', () => {
     comp().writeValue(['vue', 'solid']);
     fixture.detectChanges();
-    const chipButtons = fixture.nativeElement.querySelectorAll('button[aria-label^="Quitar"]');
-    expect(chipButtons.length).toBe(2);
-    expect((chipButtons[0] as HTMLButtonElement).getAttribute('aria-label')).toBe('Quitar Vue');
+    const chips = fixture.nativeElement.querySelectorAll('ui-chip');
+    expect(chips.length).toBe(2);
+    expect(chips[0].textContent).toContain('Vue');
   });
 
   it('removes the last value with Backspace on empty input', async () => {
@@ -292,11 +295,9 @@ describe('MultiSelectComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    const chip = fixture.nativeElement.querySelector(
-      'button[aria-label^="Quitar"]',
-    ) as HTMLButtonElement;
+    const chipButton = fixture.nativeElement.querySelector('ui-chip button') as HTMLButtonElement;
     const ev = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
-    chip.dispatchEvent(ev);
+    chipButton.dispatchEvent(ev);
     fixture.detectChanges();
     expect(ev.defaultPrevented).toBe(true);
     expect((comp() as any).isOpen()).toBe(false);
@@ -414,10 +415,9 @@ describe('MultiSelectComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    const chip = fixture.nativeElement.querySelector(
-      'button[aria-label^="Quitar"]',
-    ) as HTMLButtonElement;
-    expect(chip.getAttribute('aria-label')).toBe('Quitar ghost');
+    const chips = fixture.nativeElement.querySelectorAll('ui-chip');
+    expect(chips.length).toBe(1);
+    expect(chips[0].textContent).toContain('ghost');
   });
 
   it('applies invalid styling when invalid', () => {
@@ -440,10 +440,9 @@ describe('MultiSelectComponent', () => {
 
     opts[0].click();
     noCva.detectChanges();
-    const chip = noCva.nativeElement.querySelector(
-      'button[aria-label^="Quitar"]',
-    ) as HTMLButtonElement;
-    expect(chip.getAttribute('aria-label')).toBe('Quitar Angular');
+    const chips = noCva.nativeElement.querySelectorAll('ui-chip');
+    expect(chips.length).toBe(1);
+    expect(chips[0].textContent).toContain('Angular');
     noCva.destroy();
   });
 });

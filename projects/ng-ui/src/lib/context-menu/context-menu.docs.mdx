@@ -23,3 +23,16 @@ Menú contextual abierto con clic derecho sobre su contenido. Los elementos se d
 </ui-context-menu>`}
   language="html"
 />
+
+`UiContextMenuItem.icon` acepta un nombre registrado en `UI_ICON_MAP` o directamente cualquier
+componente de `@lucide/angular`:
+
+<Source
+  code={`import { LucidePencil } from '@lucide/angular';
+
+items: UiContextMenuItem[] = [
+{ id: 'renombrar', label: 'Renombrar', icon: 'edit' },
+{ id: 'editar', label: 'Editar', icon: LucidePencil },
+];`}
+language="typescript"
+/>

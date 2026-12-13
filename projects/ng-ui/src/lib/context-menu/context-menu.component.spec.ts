@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { LucidePencil } from '@lucide/angular';
 import { ContextMenuComponent, type UiContextMenuItem } from './context-menu.component';
 
 @Component({
@@ -128,6 +129,17 @@ describe('ContextMenuComponent', () => {
     open();
 
     expect(panel()!.querySelector('[data-ctx-icon] svg')).not.toBeNull();
+  });
+
+  it('renders a Lucide icon component without falling back to UI_ICON_MAP', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    host.items.set([{ id: 'rename', label: 'Renombrar', icon: LucidePencil }]);
+    fixture.detectChanges();
+    open();
+
+    expect(panel()!.querySelector('[data-ctx-icon] svg')).not.toBeNull();
+    expect(warn.mock.calls.map((call) => String(call[0])).join('\n')).not.toContain('UI_ICON_MAP');
+    warn.mockRestore();
   });
 
   it('closes on Escape', () => {

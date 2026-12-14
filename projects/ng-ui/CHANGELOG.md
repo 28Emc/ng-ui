@@ -1,5 +1,13 @@
 # @emc-dev/ng-ui
 
+## 1.5.0
+
+### Minor Changes
+
+- d6d982f: Add `ui-color-picker`: a form-control color picker with a CDK-anchored panel, hex/rgb/hsl output, optional alpha and presets.
+
+  The package now exports the color conversion layer used by the component: `parseColor`, `formatColor`, `rgbaToHsla` and `hslaToRgba`, alongside the existing contrast helpers. `parseHexColor` keeps its six-digit-only contract.
+
 ## 1.4.1
 
 ### Patch Changes

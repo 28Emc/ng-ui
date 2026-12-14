@@ -95,7 +95,7 @@ let uidCounter = 0;
         <button
           type="button"
           [disabled]="disabled() || formDisabled()"
-          [attr.aria-label]="'Alternar opciones'"
+          [attr.aria-label]="locale.translate('multiselectToggleOptions')"
           (click)="toggle()"
           class="-mr-1 shrink-0 cursor-pointer rounded-md p-1 text-muted transition-colors duration-150 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50"
         >
@@ -113,7 +113,7 @@ let uidCounter = 0;
         [style.max-height]="listMaxHeight()"
       >
         @if (filteredOptions().length === 0) {
-          <li class="px-3 py-2 text-sm text-muted">Sin resultados</li>
+          <li class="px-3 py-2 text-sm text-muted">{{ locale.translate('noResults') }}</li>
         } @else {
           @for (opt of filteredOptions(); track opt.value; let i = $index) {
             <li
@@ -233,7 +233,6 @@ export class MultiSelectComponent implements ControlValueAccessor {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.close());
-    this.locale = inject(LocaleService);
   }
 
   writeValue(value: string[] | null): void {

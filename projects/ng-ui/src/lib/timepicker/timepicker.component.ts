@@ -127,7 +127,7 @@ function parseTimeText(text: string): string | null {
           [placeholder]="effectivePlaceholder()"
           [value]="displayText()"
           [disabled]="disabled() || formDisabled()"
-          [attr.aria-label]="'Seleccionar hora'"
+          [attr.aria-label]="locale.translate('timepickerSelectHour')"
           role="combobox"
           aria-haspopup="dialog"
           [attr.aria-controls]="panelId"
@@ -141,7 +141,7 @@ function parseTimeText(text: string): string | null {
         <button
           type="button"
           [disabled]="disabled() || formDisabled()"
-          [attr.aria-label]="'Alternar hora'"
+          [attr.aria-label]="locale.translate('timepickerToggleHour')"
           (click)="toggle()"
           class="-mr-1 shrink-0 rounded-md p-1 text-muted transition-colors duration-150 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50"
         >
@@ -157,7 +157,7 @@ function parseTimeText(text: string): string | null {
       >
         <div class="mb-3 flex items-center justify-between">
           <span class="text-sm font-semibold text-fg">{{
-            displayText() || 'Seleccionar hora'
+            displayText() || locale.translate('timepickerSelectHour')
           }}</span>
           @if (formatMode() === '12') {
             <div class="flex overflow-hidden rounded-lg border border-default text-xs font-medium">
@@ -328,7 +328,6 @@ export class TimePickerComponent implements ControlValueAccessor {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.close());
-    this.locale = inject(LocaleService);
   }
 
   writeValue(value: string | null): void {

@@ -17,6 +17,7 @@ import { TemplatePortal } from '@angular/cdk/portal';
 import { filter } from 'rxjs';
 import { LucideChevronRight, LucideEllipsis } from '@lucide/angular';
 import { cn } from '../utils/cn';
+import { LocaleService } from '../locale/locale.service';
 import { BreadcrumbItemComponent } from './breadcrumb-item.component';
 import type { UiBreadcrumbItem } from './breadcrumb-item';
 
@@ -33,7 +34,7 @@ import type { UiBreadcrumbItem } from './breadcrumb-item';
             type="button"
             aria-haspopup="menu"
             [attr.aria-expanded]="overflowOpen()"
-            [attr.aria-label]="overflowLabel"
+            [attr.aria-label]="overflowLabel()"
             [class]="overflowTriggerClasses()"
             (click)="toggleOverflow()"
             (keydown)="onTriggerKeydown($event)"
@@ -60,7 +61,7 @@ import type { UiBreadcrumbItem } from './breadcrumb-item';
     <ng-template #overflowMenu>
       <div
         role="menu"
-        [attr.aria-label]="overflowLabel"
+        [attr.aria-label]="overflowLabel()"
         tabindex="-1"
         [class]="menuClasses"
         (keydown)="onMenuKeydown($event)"
@@ -78,9 +79,11 @@ export class BreadcrumbComponent {
   readonly maxItems = input<number | null>(null);
   readonly responsive = input(true, { transform: booleanAttribute });
 
-  protected readonly overflowLabel = 'Ver más niveles';
+  protected readonly overflowLabel = computed(() => this.locale.translate('breadcrumbMore'));
   protected readonly collapsed = signal(false);
   protected readonly overflowOpen = signal(false);
+
+  private readonly locale = inject(LocaleService);
 
   protected readonly separatorClasses = 'flex shrink-0 items-center text-muted/50';
   protected readonly menuClasses = cn(

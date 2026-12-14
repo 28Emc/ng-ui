@@ -10,6 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { LocaleService } from '../locale/locale.service';
 import {
   LucideCheck,
   LucideFile,
@@ -164,7 +165,7 @@ function rejectReasonLabel(reason: UploadRejectReason): string {
         <p class="text-xs text-muted">
           {{ browseLabel() }}
           @if (maxSize() > 0) {
-            · Máx {{ maxSizeLabel() || formatSize(maxSize()) }}
+            {{ locale.translate('fileMaxSize', { size: maxSizeLabel() || formatSize(maxSize()) }) }}
           }
         </p>
         <input
@@ -255,6 +256,7 @@ function rejectReasonLabel(reason: UploadRejectReason): string {
 export class FileUploadComponent {
   private readonly toastService = inject(ToastService);
   private readonly fileInput = viewChild.required<ElementRef<HTMLInputElement>>('fileInput');
+  readonly locale = inject(LocaleService);
 
   readonly files = model<UiUploadFile[]>([]);
   readonly multiple = input(true, { transform: booleanAttribute });
@@ -376,10 +378,25 @@ export class FileUploadComponent {
   }
 
   private notifyRejections(rejected: UploadRejectedFile[]): void {
+    const reasonKey =
+      rejected[0].reason === 'type'
+        ? 'fileRejectType'
+        : rejected[0].reason === 'size'
+          ? 'fileRejectSize'
+          : 'fileRejectMaxFiles';
     const summary =
       rejected.length === 1
-        ? `No se pudo agregar "${rejected[0].file.name}": ${rejectReasonLabel(rejected[0].reason)}.`
-        : `${rejected.length} archivos no se pudieron agregar.`;
-    this.toastService.error('Archivo rechazado', summary, 6000);
+        ? this.locale.translate('fileRejected', {
+            name: rejected[0].file.name,
+            reason: this.locale.translate(reasonKey),
+          })
+        : this.locale.translate('fileRejectedMany', {
+            count: rejected.length,
+          });
+    this.toastService.error(
+      this.locale.translate('fileRejectedTitle'),
+      summary,
+      6000,
+    );
   }
 }

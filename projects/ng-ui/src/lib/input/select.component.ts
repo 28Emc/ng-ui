@@ -21,6 +21,7 @@ import { filter } from 'rxjs';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { LucideCheck, LucideChevronDown } from '@lucide/angular';
 import { cn } from '../utils/cn';
+import { uid } from '../utils/uid';
 import { FIELD_CLASSES, FIELD_INVALID_CLASSES } from './field-base';
 import { FIELD_CONTEXT } from './field-context.token';
 
@@ -31,8 +32,6 @@ export interface NormalizedSelectOption {
   value: string;
   disabled?: boolean;
 }
-
-let selectUid = 0;
 
 @Component({
   selector: 'ui-select',
@@ -123,7 +122,7 @@ export class SelectComponent implements ControlValueAccessor, AfterViewInit {
   protected readonly isOpen = signal(false);
   protected readonly activeIndex = signal(-1);
   protected readonly formDisabled = signal(false);
-  protected readonly listboxId = `ui-select-${++selectUid}`;
+  protected readonly listboxId = uid('ui-select');
 
   protected readonly field = inject(FIELD_CONTEXT);
   private readonly elementRef = inject(ElementRef<HTMLElement>);

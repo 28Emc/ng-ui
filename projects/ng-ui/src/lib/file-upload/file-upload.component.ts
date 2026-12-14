@@ -22,8 +22,7 @@ import { DragDropListComponent } from '../drag-drop-list/drag-drop-list.componen
 import { ProgressComponent } from '../progress/progress.component';
 import { ToastService } from '../toast/toast.service';
 import { cn } from '../utils/cn';
-
-let fileUploadUid = 0;
+import { uid } from '../utils/uid';
 
 export type UiUploadStatus = 'pending' | 'uploading' | 'success' | 'error';
 
@@ -106,7 +105,7 @@ export function fileSizeLabel(bytes: number): string {
 
 export function buildUploadFile(file: File, previewUrl?: string): UiUploadFile {
   return {
-    id: `${Date.now()}-${++fileUploadUid}`,
+    id: uid('ui-file'),
     name: file.name,
     size: file.size,
     type: file.type,

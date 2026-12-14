@@ -21,9 +21,8 @@ import { ButtonComponent } from '../button/button.component';
 import { LocaleService, UiStringKey } from '../locale/locale.service';
 import { cn } from '../utils/cn';
 import { focusFirstFocusable } from '../utils/focus';
+import { uid } from '../utils/uid';
 import { UiDrawerFooterDirective } from './drawer-footer.directive';
-
-let drawerUid = 0;
 
 @Component({
   selector: 'ui-drawer',
@@ -81,8 +80,7 @@ export class DrawerComponent {
 
   private overlayRef: OverlayRef | null = null;
   private previouslyFocused: HTMLElement | null = null;
-  private readonly uid = ++drawerUid;
-  protected readonly titleId = `ui-drawer-title-${this.uid}`;
+  protected readonly titleId = uid('ui-drawer-title');
 
   private readonly footerSlot = contentChildren(UiDrawerFooterDirective);
   protected readonly hasFooter = computed(() => this.footerSlot().length > 0);

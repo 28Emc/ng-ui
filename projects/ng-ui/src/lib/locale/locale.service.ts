@@ -17,7 +17,14 @@ export type UiStringKey =
   | 'rangeStart'
   | 'rangeEnd'
   | 'remove'
-  | 'opensInNewTab';
+  | 'opensInNewTab'
+  | 'colorPickerOpen'
+  | 'colorPickerHue'
+  | 'colorPickerSaturation'
+  | 'colorPickerLightness'
+  | 'colorPickerAlpha'
+  | 'colorPickerValue'
+  | 'colorPickerPresets';
 
 const DEFAULT_LOCALE = 'es-PE';
 const MONDAY_2026 = new Date(2026, 7, 3);
@@ -57,6 +64,13 @@ const UI_STRINGS: Record<string, Partial<Record<UiStringKey, string>>> = {
     rangeEnd: 'Valor máximo',
     remove: 'Quitar',
     opensInNewTab: 'Abre en una pestaña nueva',
+    colorPickerOpen: 'Abrir selector de color',
+    colorPickerHue: 'Matiz',
+    colorPickerSaturation: 'Saturación',
+    colorPickerLightness: 'Luminosidad',
+    colorPickerAlpha: 'Opacidad',
+    colorPickerValue: 'Valor de color',
+    colorPickerPresets: 'Colores predefinidos',
   },
   en: {
     selectDate: 'Select date',
@@ -75,6 +89,13 @@ const UI_STRINGS: Record<string, Partial<Record<UiStringKey, string>>> = {
     rangeEnd: 'Maximum value',
     remove: 'Remove',
     opensInNewTab: 'Opens in a new tab',
+    colorPickerOpen: 'Open color picker',
+    colorPickerHue: 'Hue',
+    colorPickerSaturation: 'Saturation',
+    colorPickerLightness: 'Lightness',
+    colorPickerAlpha: 'Opacity',
+    colorPickerValue: 'Color value',
+    colorPickerPresets: 'Preset colors',
   },
 };
 

@@ -1,0 +1,69 @@
+import { Meta, Canvas, Controls, Source } from '@storybook/addon-docs/blocks';
+import * as ColorPickerStories from './color-picker.stories';
+
+<Meta of={ColorPickerStories} />
+
+# Color Picker
+
+Selector de color con disparador compacto y panel anclado. El valor cruza el límite del
+`ControlValueAccessor` como string en el formato configurado, por lo que funciona con `ngModel`,
+formularios reactivos y `[(value)]`.
+
+El panel usa controles `<input type="range">` nativos para matiz, saturación, luminosidad y opacidad.
+Esa decisión es deliberada: el teclado, el `step` y el rol accesible los aporta el navegador, y el
+comportamiento queda cubierto por pruebas en jsdom, que es la base de los umbrales de cobertura del
+proyecto. Un lienzo de saturación/valor es una mejora visual posterior y no cambia la API.
+
+<Canvas of={ColorPickerStories.Default} />
+<Controls of={ColorPickerStories.Default} />
+
+## Panel
+
+<Canvas of={ColorPickerStories.Panel} />
+
+## Opacidad
+
+Con `showAlpha` el panel suma el control de opacidad y el valor incorpora alfa (`#rrggbbaa`,
+`rgba(...)` o `hsla(...)`).
+
+<Canvas of={ColorPickerStories.WithAlpha} />
+
+## Formatos
+
+<Canvas of={ColorPickerStories.Formats} />
+
+## Estados
+
+<Canvas of={ColorPickerStories.Invalid} />
+<Canvas of={ColorPickerStories.Disabled} />
+
+## Uso
+
+<Source
+  code={`<ui-color-picker
+  [(value)]="brandColor"
+  format="hex"
+  [presets]="['#0b7064', '#7c3aed', '#f59e0b']"
+  [showAlpha]="true"
+  ariaLabel="Color de marca"
+/>`}
+  language="html"
+/>
+
+Dentro de un `ui-field` el disparador hereda `aria-describedby` y `aria-required`, igual que el
+resto de los campos del sistema. `LocaleService` aporta las etiquetas del panel en `es` y `en`; un
+`ariaLabel` explícito gana sobre el texto traducido.
+
+## Utilidades
+
+El paquete exporta también la capa de conversión que usa el componente:
+`parseColor`, `formatColor`, `rgbaToHsla` y `hslaToRgba`, junto con `parseHexColor`,
+`relativeLuminance`, `contrastWithWhite` y `ensureContrast` que ya existían.
+
+<Source
+  code={`import { parseColor, formatColor } from '@emc-dev/ng-ui';
+
+const rgba = parseColor('#0b7064');
+const hsl = rgba ? formatColor(rgba, 'hsl') : null; // 'hsl(173, 82%, 24%)'`}
+language="ts"
+/>

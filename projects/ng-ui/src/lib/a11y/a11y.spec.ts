@@ -48,6 +48,7 @@ import { TagInputComponent } from '../taginput/taginput.component';
 import { RatingComponent } from '../rating/rating.component';
 import { SliderComponent } from '../slider/slider.component';
 import { RangeSliderComponent } from '../range-slider/range-slider.component';
+import { ColorPickerComponent } from '../color-picker/color-picker.component';
 import { AlertComponent } from '../alert/alert.component';
 import { DividerComponent } from '../divider/divider.component';
 import { ChipComponent } from '../chip/chip.component';
@@ -469,6 +470,20 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
 
   @Component({
     standalone: true,
+    imports: [ColorPickerComponent],
+    template: `<ui-color-picker
+      ariaLabel="Color de marca"
+      value="#0b7064"
+      [presets]="presets"
+      [showAlpha]="true"
+    />`,
+  })
+  class ColorPickerHost {
+    readonly presets = ['#0b7064', '#7c3aed', '#f59e0b'];
+  }
+
+  @Component({
+    standalone: true,
     imports: [AlertComponent],
     template: `<ui-alert variant="warning" title="Revisa la información" [dismissible]="true">
       <p>La sesión expira en 5 minutos.</p>
@@ -668,6 +683,14 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
 
   it('range-slider has no violations', async () => {
     await expectClean(createHost(RangeSliderHost).nativeElement, 'ui-range-slider');
+  });
+
+  it('color picker (open) has no violations', async () => {
+    const fixture = createHost(ColorPickerHost);
+    (fixture.nativeElement.querySelector('button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await expectClean(document.body, 'ui-color-picker (open)');
   });
 
   it('alert has no violations', async () => {

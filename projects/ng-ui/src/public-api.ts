@@ -68,6 +68,8 @@ export * from './lib/table/table.component';
 export * from './lib/rating/rating.component';
 export * from './lib/slider/slider.component';
 export * from './lib/range-slider/range-slider.component';
+export * from './lib/color-picker/color-picker.component';
+export * from './lib/utils/color';
 export * from './lib/alert/alert.component';
 export * from './lib/divider/divider.component';
 export * from './lib/chip/chip.component';

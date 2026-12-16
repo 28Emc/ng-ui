@@ -1,6 +1,7 @@
 import { Component, computed, input, model } from '@angular/core';
 import { LucideChevronDown } from '@lucide/angular';
 import { cn } from '../utils/cn';
+import { uid } from '../utils/uid';
 
 @Component({
   selector: 'ui-expandable-card',
@@ -48,8 +49,8 @@ export class ExpandableCardComponent {
   readonly subtitle = input('');
   readonly open = model(false);
 
-  protected readonly triggerId = `ui-expandable-trigger-${Math.random().toString(36).slice(2, 9)}`;
-  protected readonly bodyId = `ui-expandable-body-${Math.random().toString(36).slice(2, 9)}`;
+  protected readonly triggerId = uid('ui-expandable-trigger');
+  protected readonly bodyId = uid('ui-expandable-body');
 
   protected readonly chevronClasses = computed(() =>
     cn('transition-transform duration-150', this.open() ? 'rotate-180' : ''),

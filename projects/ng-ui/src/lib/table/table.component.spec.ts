@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, LOCALE_ID, signal } from '@angular/core';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { TableComponent, TableColumn, TableSort } from './table.component';
 
@@ -81,6 +81,7 @@ describe('TableComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TableHost, TableAltHost],
+      providers: [{ provide: LOCALE_ID, useValue: 'es-PE' }],
     }).compileComponents();
     fixture = TestBed.createComponent(TableHost);
     host = fixture.componentInstance;

@@ -10,6 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { LocaleService } from '../locale/locale.service';
 import {
   LucideCheck,
   LucideFile,
@@ -22,6 +23,7 @@ import { DragDropListComponent } from '../drag-drop-list/drag-drop-list.componen
 import { ProgressComponent } from '../progress/progress.component';
 import { ToastService } from '../toast/toast.service';
 import { cn } from '../utils/cn';
+import { uid } from '../utils/uid';
 
 export type UiUploadStatus = 'pending' | 'uploading' | 'success' | 'error';
 
@@ -104,7 +106,7 @@ export function fileSizeLabel(bytes: number): string {
 
 export function buildUploadFile(file: File, previewUrl?: string): UiUploadFile {
   return {
-    id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+    id: uid('ui-file'),
     name: file.name,
     size: file.size,
     type: file.type,
@@ -116,17 +118,6 @@ export function buildUploadFile(file: File, previewUrl?: string): UiUploadFile {
 
 function isImageType(type: string): boolean {
   return type.startsWith('image/');
-}
-
-function rejectReasonLabel(reason: UploadRejectReason): string {
-  switch (reason) {
-    case 'type':
-      return 'tipo no permitido';
-    case 'size':
-      return 'supera el tamaño máximo';
-    case 'maxFiles':
-      return 'límite de archivos alcanzado';
-  }
 }
 
 @Component({
@@ -163,7 +154,7 @@ function rejectReasonLabel(reason: UploadRejectReason): string {
         <p class="text-xs text-muted">
           {{ browseLabel() }}
           @if (maxSize() > 0) {
-            · Máx {{ maxSizeLabel() || formatSize(maxSize()) }}
+            {{ locale.translate('fileMaxSize', { size: maxSizeLabel() || formatSize(maxSize()) }) }}
           }
         </p>
         <input
@@ -183,7 +174,7 @@ function rejectReasonLabel(reason: UploadRejectReason): string {
           (itemsChange)="onReorder($event)"
           [itemTemplate]="fileRow"
           [disabled]="disabled() || hasUploading()"
-          handleLabel="Reordenar"
+          [handleLabel]="locale.translate('fileReorder')"
         >
           <ng-template #fileRow let-file>
             <div class="flex flex-1 items-center gap-3">
@@ -214,15 +205,17 @@ function rejectReasonLabel(reason: UploadRejectReason): string {
                       class="inline-flex items-center gap-1 text-xs font-medium text-green-600 dark:text-green-400"
                     >
                       <svg lucideCheck [size]="14" [strokeWidth]="2" />
-                      Listo
+                      {{ locale.translate('fileStatusReady') }}
                     </span>
                   } @else if (file.status === 'error') {
                     <span class="inline-flex items-center gap-1 text-xs font-medium text-red-500">
                       <svg lucideX [size]="14" [strokeWidth]="2" />
-                      {{ file.error || 'Error' }}
+                      {{ file.error || locale.translate('fileStatusError') }}
                     </span>
                   } @else {
-                    <span class="text-xs text-muted">Pendiente</span>
+                    <span class="text-xs text-muted">{{
+                      locale.translate('fileStatusPending')
+                    }}</span>
                   }
                 </div>
               </div>
@@ -254,6 +247,7 @@ function rejectReasonLabel(reason: UploadRejectReason): string {
 export class FileUploadComponent {
   private readonly toastService = inject(ToastService);
   private readonly fileInput = viewChild.required<ElementRef<HTMLInputElement>>('fileInput');
+  readonly locale = inject(LocaleService);
 
   readonly files = model<UiUploadFile[]>([]);
   readonly multiple = input(true, { transform: booleanAttribute });
@@ -375,10 +369,21 @@ export class FileUploadComponent {
   }
 
   private notifyRejections(rejected: UploadRejectedFile[]): void {
+    const reasonKey =
+      rejected[0].reason === 'type'
+        ? 'fileRejectType'
+        : rejected[0].reason === 'size'
+          ? 'fileRejectSize'
+          : 'fileRejectMaxFiles';
     const summary =
       rejected.length === 1
-        ? `No se pudo agregar "${rejected[0].file.name}": ${rejectReasonLabel(rejected[0].reason)}.`
-        : `${rejected.length} archivos no se pudieron agregar.`;
-    this.toastService.error('Archivo rechazado', summary, 6000);
+        ? this.locale.translate('fileRejected', {
+            name: rejected[0].file.name,
+            reason: this.locale.translate(reasonKey),
+          })
+        : this.locale.translate('fileRejectedMany', {
+            count: rejected.length,
+          });
+    this.toastService.error(this.locale.translate('fileRejectedTitle'), summary, 6000);
   }
 }

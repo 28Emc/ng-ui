@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, LOCALE_ID, signal } from '@angular/core';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { PaginationComponent } from './pagination.component';
 
@@ -26,7 +26,10 @@ describe('PaginationComponent', () => {
   let host: PaginationHost;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [PaginationHost] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [PaginationHost],
+      providers: [{ provide: LOCALE_ID, useValue: 'es-PE' }],
+    }).compileComponents();
     fixture = TestBed.createComponent(PaginationHost);
     host = fixture.componentInstance;
     fixture.detectChanges();

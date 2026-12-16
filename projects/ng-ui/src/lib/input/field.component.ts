@@ -9,8 +9,7 @@ import {
 } from '@angular/core';
 import { FieldErrorComponent } from './field-error.component';
 import { FieldContext, FIELD_CONTEXT } from './field-context.token';
-
-let fieldUid = 0;
+import { uid } from '../utils/uid';
 
 @Component({
   selector: 'ui-field',
@@ -42,9 +41,8 @@ export class FieldComponent implements FieldContext {
   readonly error = input<string | null>(null);
   readonly required = input(false, { transform: booleanAttribute });
 
-  private readonly uid = ++fieldUid;
-  readonly errorId = computed(() => (this.error() ? `ui-field-error-${this.uid}` : null));
-  readonly hintId = computed(() => (this.hint() ? `ui-field-hint-${this.uid}` : null));
+  readonly errorId = computed(() => (this.error() ? uid('ui-field-error') : null));
+  readonly hintId = computed(() => (this.hint() ? uid('ui-field-hint') : null));
 
   private readonly elementRef: ElementRef<HTMLElement> = inject(ElementRef);
 

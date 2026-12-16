@@ -4,12 +4,14 @@ import {
   booleanAttribute,
   computed,
   effect,
+  inject,
   input,
   model,
   output,
   viewChildren,
   type ElementRef,
 } from '@angular/core';
+import { LocaleService } from '../locale/locale.service';
 
 function clampLength(value: unknown): number {
   const n = Number(value);
@@ -31,7 +33,7 @@ function clampLength(value: unknown): number {
           autocomplete="one-time-code"
           [attr.maxlength]="1"
           [attr.inputmode]="numeric() ? 'numeric' : 'text'"
-          [attr.aria-label]="ariaLabel() + ', posición ' + (i + 1)"
+          [attr.aria-label]="positionLabel(i + 1)"
           [value]="charAt(i)"
           [disabled]="disabled()"
           (input)="onInput(i, $event)"
@@ -54,7 +56,12 @@ export class OtpInputComponent {
 
   protected readonly positions = computed(() => Array.from({ length: this.length() }, (_, i) => i));
 
+  private readonly locale = inject(LocaleService);
   private readonly boxes = viewChildren<ElementRef<HTMLInputElement>>('box');
+
+  protected positionLabel(position: number): string {
+    return this.locale.translate('otpPosition', { label: this.ariaLabel(), position });
+  }
 
   constructor() {
     afterNextRender(() => {

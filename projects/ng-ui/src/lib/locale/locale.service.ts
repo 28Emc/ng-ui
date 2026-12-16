@@ -18,6 +18,43 @@ export type UiStringKey =
   | 'rangeEnd'
   | 'remove'
   | 'opensInNewTab'
+  | 'timepickerSelectHour'
+  | 'timepickerToggleHour'
+  | 'comboboxToggleOptions'
+  | 'multiselectToggleOptions'
+  | 'noResults'
+  | 'breadcrumbMore'
+  | 'otpPosition'
+  | 'passwordShow'
+  | 'passwordHide'
+  | 'passwordStrengthLabel'
+  | 'passwordCriteriaLength'
+  | 'passwordCriteriaLowercase'
+  | 'passwordCriteriaUppercase'
+  | 'passwordCriteriaDigit'
+  | 'passwordCriteriaSymbol'
+  | 'passwordLevelEmpty'
+  | 'passwordLevelWeak'
+  | 'passwordLevelFair'
+  | 'passwordLevelGood'
+  | 'passwordLevelStrong'
+  | 'fileRejectType'
+  | 'fileRejectSize'
+  | 'fileRejectMaxFiles'
+  | 'fileRejected'
+  | 'fileRejectedMany'
+  | 'fileRejectedTitle'
+  | 'fileMaxSize'
+  | 'fileReorder'
+  | 'tagEmpty'
+  | 'tagExists'
+  | 'tagMax'
+  | 'previousPage'
+  | 'nextPage'
+  | 'paginationInfo'
+  | 'fileStatusReady'
+  | 'fileStatusError'
+  | 'fileStatusPending'
   | 'colorPickerOpen'
   | 'colorPickerHue'
   | 'colorPickerSaturation'
@@ -64,6 +101,43 @@ const UI_STRINGS: Record<string, Partial<Record<UiStringKey, string>>> = {
     rangeEnd: 'Valor máximo',
     remove: 'Quitar',
     opensInNewTab: 'Abre en una pestaña nueva',
+    timepickerSelectHour: 'Seleccionar hora',
+    timepickerToggleHour: 'Alternar hora',
+    comboboxToggleOptions: 'Alternar opciones',
+    multiselectToggleOptions: 'Alternar opciones',
+    noResults: 'Sin resultados',
+    breadcrumbMore: 'Ver más niveles',
+    otpPosition: '{label}, posición {position}',
+    passwordShow: 'Mostrar contraseña',
+    passwordHide: 'Ocultar contraseña',
+    passwordStrengthLabel: 'Fortaleza de la contraseña',
+    passwordCriteriaLength: '8 caracteres o más',
+    passwordCriteriaLowercase: 'Una letra minúscula',
+    passwordCriteriaUppercase: 'Una letra mayúscula',
+    passwordCriteriaDigit: 'Un número',
+    passwordCriteriaSymbol: 'Un símbolo',
+    passwordLevelEmpty: 'Sin contraseña',
+    passwordLevelWeak: 'Débil',
+    passwordLevelFair: 'Media',
+    passwordLevelGood: 'Buena',
+    passwordLevelStrong: 'Fuerte',
+    fileRejectType: 'tipo no permitido',
+    fileRejectSize: 'supera el tamaño máximo',
+    fileRejectMaxFiles: 'límite de archivos alcanzado',
+    fileRejected: 'No se pudo agregar "{name}": {reason}.',
+    fileRejectedMany: '{count} archivos no se pudieron agregar.',
+    fileRejectedTitle: 'Archivo rechazado',
+    fileMaxSize: '· Máx {size}',
+    fileReorder: 'Reordenar',
+    tagEmpty: 'La etiqueta no puede estar vacía',
+    tagExists: '"{tag}" ya existe',
+    tagMax: 'Máximo {count} etiquetas',
+    previousPage: 'Página anterior',
+    nextPage: 'Página siguiente',
+    paginationInfo: 'Mostrando {from}–{to} de {total}',
+    fileStatusReady: 'Listo',
+    fileStatusError: 'Error',
+    fileStatusPending: 'Pendiente',
     colorPickerOpen: 'Abrir selector de color',
     colorPickerHue: 'Matiz',
     colorPickerSaturation: 'Saturación',
@@ -89,6 +163,43 @@ const UI_STRINGS: Record<string, Partial<Record<UiStringKey, string>>> = {
     rangeEnd: 'Maximum value',
     remove: 'Remove',
     opensInNewTab: 'Opens in a new tab',
+    timepickerSelectHour: 'Select hour',
+    timepickerToggleHour: 'Toggle hour',
+    comboboxToggleOptions: 'Toggle options',
+    multiselectToggleOptions: 'Toggle options',
+    noResults: 'No results',
+    breadcrumbMore: 'More levels',
+    otpPosition: '{label}, position {position}',
+    passwordShow: 'Show password',
+    passwordHide: 'Hide password',
+    passwordStrengthLabel: 'Password strength',
+    passwordCriteriaLength: '8 characters or more',
+    passwordCriteriaLowercase: 'One lowercase letter',
+    passwordCriteriaUppercase: 'One uppercase letter',
+    passwordCriteriaDigit: 'One number',
+    passwordCriteriaSymbol: 'One symbol',
+    passwordLevelEmpty: 'No password',
+    passwordLevelWeak: 'Weak',
+    passwordLevelFair: 'Fair',
+    passwordLevelGood: 'Good',
+    passwordLevelStrong: 'Strong',
+    fileRejectType: 'type not allowed',
+    fileRejectSize: 'exceeds the maximum size',
+    fileRejectMaxFiles: 'file limit reached',
+    fileRejected: 'Could not add "{name}": {reason}.',
+    fileRejectedMany: '{count} files could not be added.',
+    fileRejectedTitle: 'File rejected',
+    fileMaxSize: '· Max {size}',
+    fileReorder: 'Reorder',
+    tagEmpty: 'The tag cannot be empty',
+    tagExists: '"{tag}" already exists',
+    tagMax: 'Maximum {count} tags',
+    previousPage: 'Previous page',
+    nextPage: 'Next page',
+    paginationInfo: 'Showing {from}–{to} of {total}',
+    fileStatusReady: 'Ready',
+    fileStatusError: 'Error',
+    fileStatusPending: 'Pending',
     colorPickerOpen: 'Open color picker',
     colorPickerHue: 'Hue',
     colorPickerSaturation: 'Saturation',
@@ -189,8 +300,20 @@ export class LocaleService {
     return labels;
   }
 
-  translate(key: UiStringKey, locale?: string): string {
-    const language = (locale ?? this.defaultLocale).split('-')[0].toLowerCase();
-    return UI_STRINGS[language]?.[key] ?? UI_STRINGS['es']![key]!;
+  translate(
+    key: UiStringKey,
+    localeOrParams?: string | Record<string, string | number>,
+    params?: Record<string, string | number>,
+  ): string {
+    const locale = typeof localeOrParams === 'string' ? localeOrParams : this.defaultLocale;
+    const resolvedParams = typeof localeOrParams === 'object' ? localeOrParams : params;
+    const language = locale.split('-')[0].toLowerCase();
+    const template = UI_STRINGS[language]?.[key] ?? UI_STRINGS['es']![key]!;
+    if (!resolvedParams) {
+      return template;
+    }
+    return template.replace(/\{(\w+)\}/g, (match, name: string) =>
+      name in resolvedParams ? String(resolvedParams[name]) : match,
+    );
   }
 }

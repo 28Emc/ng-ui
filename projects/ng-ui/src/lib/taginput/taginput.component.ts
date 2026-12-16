@@ -3,6 +3,7 @@ import {
   ElementRef,
   HostListener,
   computed,
+  inject,
   forwardRef,
   input,
   model,
@@ -14,6 +15,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { ChipComponent } from '../chip/chip.component';
 import { cn } from '../utils/cn';
 import { FIELD_CLASSES, FIELD_INVALID_CLASSES } from '../input/field-base';
+import { LocaleService } from '../locale/locale.service';
 
 @Component({
   selector: 'ui-taginput',
@@ -75,23 +77,23 @@ export class TagInputComponent implements ControlValueAccessor {
   protected readonly draft = signal('');
   protected readonly error = signal<string | null>(null);
   protected readonly formDisabled = signal(false);
+  protected readonly fieldClasses = computed(() =>
+    cn(FIELD_CLASSES, 'flex items-center gap-2', this.invalid() ? FIELD_INVALID_CLASSES : ''),
+  );
 
   private readonly inputEl = viewChild.required<ElementRef<HTMLInputElement>>('inputEl');
 
   private _onChange: (value: string[]) => void = () => {};
+  protected onTouched: () => void = () => {};
   private readonly defaultValidators: ((tag: string) => string | null)[] = [
-    (tag) => (tag.length === 0 ? 'La etiqueta no puede estar vacía' : null),
+    (tag) => (tag.length === 0 ? this.locale.translate('tagEmpty') : null),
     (tag) =>
       this.value().some((existing) => existing.toLowerCase() === tag.toLowerCase())
-        ? `"${tag}" ya existe`
+        ? this.locale.translate('tagExists', { tag })
         : null,
   ];
 
-  protected onTouched: () => void = () => {};
-
-  protected readonly fieldClasses = computed(() =>
-    cn(FIELD_CLASSES, 'flex items-center gap-2', this.invalid() ? FIELD_INVALID_CLASSES : ''),
-  );
+  private readonly locale = inject(LocaleService);
 
   writeValue(value: string[] | null): void {
     this.value.set(value ?? []);
@@ -114,9 +116,9 @@ export class TagInputComponent implements ControlValueAccessor {
   }
 
   /**
-   * Cancela la activación del <label> contenedor cuando el primer elemento labelable
-   * es el botón ✕ de un chip: sin esto, un click en cualquier parte del campo quitaría
-   * el primer tag. Solo los clicks directos sobre el ✕ deben eliminar.
+   * Cancela la activaci\\'on del <label> contenedor cuando el primer elemento labelable
+   * es el bot\\'on \\'\\' de un chip: sin esto, un click en cualquier parte del campo quitar\\'ia
+   * el primer tag. Solo los clicks directos sobre el \\'\\' deben eliminar.
    */
   @HostListener('click', ['$event'])
   protected onFieldClick(event: MouseEvent): void {
@@ -200,7 +202,7 @@ export class TagInputComponent implements ControlValueAccessor {
       }
       const limit = this.maxTags();
       if (limit !== null && this.value().length + added.length >= limit) {
-        this.error.set(`Máximo ${limit} etiquetas`);
+        this.error.set(this.locale.translate('tagMax', { count: limit }));
         break;
       }
       added.push(tag);

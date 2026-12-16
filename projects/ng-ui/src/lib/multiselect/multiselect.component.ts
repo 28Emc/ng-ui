@@ -22,6 +22,7 @@ import { LucideCheck, LucideChevronDown, LucideSearch } from '@lucide/angular';
 import { ChipComponent } from '../chip/chip.component';
 import { cn } from '../utils/cn';
 import { FIELD_CLASSES, FIELD_INVALID_CLASSES } from '../input/field-base';
+import { LocaleService } from '../locale/locale.service';
 
 export type MultiSelectOption = string | { label: string; value: string; disabled?: boolean };
 
@@ -43,6 +44,7 @@ let uidCounter = 0;
       useExisting: forwardRef(() => MultiSelectComponent),
       multi: true,
     },
+    LocaleService,
   ],
   template: `
     <div class="relative">
@@ -93,7 +95,7 @@ let uidCounter = 0;
         <button
           type="button"
           [disabled]="disabled() || formDisabled()"
-          [attr.aria-label]="'Alternar opciones'"
+          [attr.aria-label]="locale.translate('multiselectToggleOptions')"
           (click)="toggle()"
           class="-mr-1 shrink-0 cursor-pointer rounded-md p-1 text-muted transition-colors duration-150 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50"
         >
@@ -111,7 +113,7 @@ let uidCounter = 0;
         [style.max-height]="listMaxHeight()"
       >
         @if (filteredOptions().length === 0) {
-          <li class="px-3 py-2 text-sm text-muted">Sin resultados</li>
+          <li class="px-3 py-2 text-sm text-muted">{{ locale.translate('noResults') }}</li>
         } @else {
           @for (opt of filteredOptions(); track opt.value; let i = $index) {
             <li
@@ -143,6 +145,7 @@ export class MultiSelectComponent implements ControlValueAccessor {
   readonly id = input<string>();
   readonly name = input<string>();
   readonly ariaLabel = input('Seleccionar opciones');
+  readonly locale = inject(LocaleService);
   readonly invalid = input(false, { transform: booleanAttribute });
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly maxVisibleOptions = input(6);

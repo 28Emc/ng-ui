@@ -20,6 +20,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { LucideChevronDown, LucideClock } from '@lucide/angular';
 import { cn } from '../utils/cn';
 import { FIELD_CLASSES, FIELD_INVALID_CLASSES } from '../input/field-base';
+import { LocaleService } from '../locale/locale.service';
 
 export type TimeValue = string | null;
 export type TimeFormat = '12' | '24';
@@ -111,6 +112,7 @@ function parseTimeText(text: string): string | null {
       useExisting: forwardRef(() => TimePickerComponent),
       multi: true,
     },
+    LocaleService,
   ],
   template: `
     <div class="relative">
@@ -125,7 +127,7 @@ function parseTimeText(text: string): string | null {
           [placeholder]="effectivePlaceholder()"
           [value]="displayText()"
           [disabled]="disabled() || formDisabled()"
-          [attr.aria-label]="'Seleccionar hora'"
+          [attr.aria-label]="locale.translate('timepickerSelectHour')"
           role="combobox"
           aria-haspopup="dialog"
           [attr.aria-controls]="panelId"
@@ -139,7 +141,7 @@ function parseTimeText(text: string): string | null {
         <button
           type="button"
           [disabled]="disabled() || formDisabled()"
-          [attr.aria-label]="'Alternar hora'"
+          [attr.aria-label]="locale.translate('timepickerToggleHour')"
           (click)="toggle()"
           class="-mr-1 shrink-0 rounded-md p-1 text-muted transition-colors duration-150 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50"
         >
@@ -155,7 +157,7 @@ function parseTimeText(text: string): string | null {
       >
         <div class="mb-3 flex items-center justify-between">
           <span class="text-sm font-semibold text-fg">{{
-            displayText() || 'Seleccionar hora'
+            displayText() || locale.translate('timepickerSelectHour')
           }}</span>
           @if (formatMode() === '12') {
             <div class="flex overflow-hidden rounded-lg border border-default text-xs font-medium">
@@ -234,6 +236,7 @@ function parseTimeText(text: string): string | null {
 })
 export class TimePickerComponent implements ControlValueAccessor {
   readonly value = model<string | null>(null);
+  readonly locale = inject(LocaleService);
   readonly placeholder = input('');
   readonly format = input<string>();
   readonly min = input<string>();

@@ -2,6 +2,7 @@ import { Injectable, signal, inject, ComponentRef } from '@angular/core';
 import { ComponentPortal } from '@angular/cdk/portal';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ToastHostComponent } from './toast-host.component';
+import { uid } from '../utils/uid';
 
 export type ToastVariant = 'default' | 'success' | 'error' | 'warning';
 
@@ -63,7 +64,7 @@ export class ToastService {
 
   toast(opts: ToastOptions): string {
     this.ensureHost();
-    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+    const id = uid('ui-toast');
     const variant = opts.variant ?? 'default';
     const duration = opts.duration ?? 5000;
     this.trimToMax();

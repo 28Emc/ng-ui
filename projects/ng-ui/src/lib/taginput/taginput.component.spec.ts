@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, LOCALE_ID, signal } from '@angular/core';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
@@ -29,7 +29,10 @@ describe('TagInputComponent', () => {
   let host: TagInputHost;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [TagInputHost] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [TagInputHost],
+      providers: [{ provide: LOCALE_ID, useValue: 'es-PE' }],
+    }).compileComponents();
     fixture = TestBed.createComponent(TagInputHost);
     host = fixture.componentInstance;
     fixture.detectChanges();

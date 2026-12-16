@@ -1,6 +1,7 @@
-import { Component, computed, input, model } from '@angular/core';
+import { Component, computed, inject, input, model } from '@angular/core';
 import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
 import { ButtonComponent } from '../button/button.component';
+import { LocaleService } from '../locale/locale.service';
 import { cn } from '../utils/cn';
 
 type PageItem = number | 'ellipsis-start' | 'ellipsis-end';
@@ -13,7 +14,13 @@ type PageItem = number | 'ellipsis-start' | 'ellipsis-end';
     <nav [attr.aria-label]="ariaLabel()" class="flex flex-wrap items-center gap-2">
       @if (showInfo()) {
         <span class="mr-2 text-sm text-muted">
-          Mostrando {{ from() }}–{{ to() }} de {{ total() }}
+          {{
+            locale.translate('paginationInfo', {
+              from: from(),
+              to: to(),
+              total: total(),
+            })
+          }}
         </span>
       }
       <ui-button
@@ -21,7 +28,7 @@ type PageItem = number | 'ellipsis-start' | 'ellipsis-end';
         size="sm"
         [disabled]="page() <= 1"
         (click)="go(page() - 1)"
-        [ariaLabel]="'Página anterior'"
+        [ariaLabel]="locale.translate('previousPage')"
       >
         <svg lucideChevronLeft [size]="16" [strokeWidth]="2" aria-hidden="true" />
       </ui-button>
@@ -47,7 +54,7 @@ type PageItem = number | 'ellipsis-start' | 'ellipsis-end';
         size="sm"
         [disabled]="page() >= totalPages()"
         (click)="go(page() + 1)"
-        [ariaLabel]="'Página siguiente'"
+        [ariaLabel]="locale.translate('nextPage')"
       >
         <svg lucideChevronRight [size]="16" [strokeWidth]="2" aria-hidden="true" />
       </ui-button>
@@ -61,6 +68,8 @@ export class PaginationComponent {
   readonly siblingCount = input(1);
   readonly showInfo = input(true);
   readonly ariaLabel = input('Paginación');
+
+  protected readonly locale = inject(LocaleService);
 
   protected readonly totalPages = computed(() =>
     Math.max(1, Math.ceil(this.total() / this.pageSize())),

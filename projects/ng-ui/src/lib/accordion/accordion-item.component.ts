@@ -1,6 +1,7 @@
 import { Component, computed, input, model, booleanAttribute } from '@angular/core';
 import { LucideChevronDown } from '@lucide/angular';
 import { cn } from '../utils/cn';
+import { uid } from '../utils/uid';
 
 @Component({
   selector: 'ui-accordion-item',
@@ -41,7 +42,7 @@ export class AccordionItemComponent {
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly open = model(false);
 
-  protected readonly titleId = `ui-accordion-title-${Math.random().toString(36).slice(2, 9)}`;
+  protected readonly titleId = uid('ui-accordion-title');
 
   protected readonly chevronClasses = computed(() =>
     cn('transition-transform duration-150', this.open() ? 'rotate-180' : ''),

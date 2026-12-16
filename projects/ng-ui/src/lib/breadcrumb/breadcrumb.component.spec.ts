@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, LOCALE_ID, signal } from '@angular/core';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
@@ -38,7 +38,7 @@ describe('BreadcrumbComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [BreadcrumbHost],
-      providers: [provideRouter([])],
+      providers: [provideRouter([]), { provide: LOCALE_ID, useValue: 'es-PE' }],
     }).compileComponents();
     fixture = TestBed.createComponent(BreadcrumbHost);
     host = fixture.componentInstance;

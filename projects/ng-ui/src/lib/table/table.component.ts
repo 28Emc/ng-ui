@@ -1,4 +1,4 @@
-import { Component, computed, input, model, output } from '@angular/core';
+import { Component, computed, inject, input, model, output } from '@angular/core';
 import {
   LucideArrowUp,
   LucideArrowDown,
@@ -6,6 +6,7 @@ import {
   LucideChevronRight,
 } from '@lucide/angular';
 import { ButtonComponent } from '../button/button.component';
+import { LocaleService } from '../locale/locale.service';
 import { cn } from '../utils/cn';
 
 export interface TableColumn<T = any> {
@@ -93,10 +94,13 @@ export interface TableSort {
         class="@container flex flex-col items-start gap-3 px-1 mt-4 @wide:flex-row @wide:items-center @wide:justify-between"
       >
         <div class="text-sm text-muted">
-          Mostrando {{ (page() - 1) * pageSize() + 1 }}–{{
-            Math.min(page() * pageSize(), total())
+          {{
+            locale.translate('paginationInfo', {
+              from: (page() - 1) * pageSize() + 1,
+              to: Math.min(page() * pageSize(), total()),
+              total: total(),
+            })
           }}
-          de {{ total() }}
         </div>
         <div class="flex items-center gap-2">
           <ui-button
@@ -104,7 +108,7 @@ export interface TableSort {
             size="sm"
             [disabled]="page() === 1"
             (click)="prevPage()"
-            [ariaLabel]="'Página anterior'"
+            [ariaLabel]="locale.translate('previousPage')"
           >
             <svg lucideChevronLeft [size]="16" [strokeWidth]="2" />
           </ui-button>
@@ -124,7 +128,7 @@ export interface TableSort {
             size="sm"
             [disabled]="page() === totalPages()"
             (click)="nextPage()"
-            [ariaLabel]="'Página siguiente'"
+            [ariaLabel]="locale.translate('nextPage')"
           >
             <svg lucideChevronRight [size]="16" [strokeWidth]="2" />
           </ui-button>
@@ -146,6 +150,8 @@ export class TableComponent<T = any> {
   readonly striped = input(false);
 
   readonly rowClick = output<T>();
+
+  protected readonly locale = inject(LocaleService);
 
   protected readonly sortedData = computed(() => {
     const { column, direction } = this.sortState();

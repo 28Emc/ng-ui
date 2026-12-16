@@ -21,6 +21,7 @@ import { ButtonComponent } from '../button/button.component';
 import { LocaleService, UiStringKey } from '../locale/locale.service';
 import { UiModalFooterDirective } from './modal-footer.directive';
 import { focusFirstFocusable } from '../utils/focus';
+import { uid } from '../utils/uid';
 
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl';
 
@@ -30,8 +31,6 @@ const SIZE_WIDTHS: Record<ModalSize, string> = {
   lg: '32rem',
   xl: '42rem',
 };
-
-let modalUid = 0;
 
 @Component({
   selector: 'ui-modal',
@@ -90,8 +89,7 @@ export class ModalComponent {
 
   private overlayRef: OverlayRef | null = null;
   private previouslyFocused: HTMLElement | null = null;
-  private readonly uid = ++modalUid;
-  protected readonly titleId = `ui-modal-title-${this.uid}`;
+  protected readonly titleId = uid('ui-modal-title');
 
   private readonly footerSlot = contentChildren(UiModalFooterDirective);
   protected readonly hasFooter = computed(() => this.footerSlot().length > 0);

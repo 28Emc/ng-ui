@@ -54,6 +54,7 @@ import { DividerComponent } from '../divider/divider.component';
 import { ChipComponent } from '../chip/chip.component';
 import { KbdComponent } from '../kbd/kbd.component';
 import { LinkComponent } from '../link/link.component';
+import { CommandPaletteComponent } from '../command-palette/command-palette.component';
 
 interface A11yViolation {
   id: string;
@@ -484,6 +485,18 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
 
   @Component({
     standalone: true,
+    imports: [CommandPaletteComponent],
+    template: `<ui-command-palette [commands]="commands" [open]="true" />`,
+  })
+  class CommandPaletteHost {
+    readonly commands = [
+      { id: 'new-document', label: 'Crear documento', group: 'Archivo' },
+      { id: 'profile-settings', label: 'Configuración del perfil', group: 'Cuenta' },
+    ];
+  }
+
+  @Component({
+    standalone: true,
     imports: [AlertComponent],
     template: `<ui-alert variant="warning" title="Revisa la información" [dismissible]="true">
       <p>La sesión expira en 5 minutos.</p>
@@ -691,6 +704,11 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     await expectClean(document.body, 'ui-color-picker (open)');
+  });
+
+  it('command palette (open) has no violations', async () => {
+    createHost(CommandPaletteHost);
+    await expectClean(document.body, 'ui-command-palette (open)');
   });
 
   it('alert has no violations', async () => {

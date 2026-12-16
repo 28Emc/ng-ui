@@ -3,7 +3,6 @@ import {
   ElementRef,
   HostListener,
   computed,
-  effect,
   inject,
   forwardRef,
   input,
@@ -17,12 +16,6 @@ import { ChipComponent } from '../chip/chip.component';
 import { cn } from '../utils/cn';
 import { FIELD_CLASSES, FIELD_INVALID_CLASSES } from '../input/field-base';
 import { LocaleService } from '../locale/locale.service';
-
-function clampLength(value: unknown): number {
-  const n = Number(value);
-  if (!Number.isFinite(n)) return 6;
-  return Math.max(1, Math.min(32, Math.trunc(n)));
-}
 
 @Component({
   selector: 'ui-taginput',
@@ -91,6 +84,7 @@ export class TagInputComponent implements ControlValueAccessor {
   private readonly inputEl = viewChild.required<ElementRef<HTMLInputElement>>('inputEl');
 
   private _onChange: (value: string[]) => void = () => {};
+  protected onTouched: () => void = () => {};
   private readonly defaultValidators: ((tag: string) => string | null)[] = [
     (tag) => (tag.length === 0 ? this.locale.translate('tagEmpty') : null),
     (tag) =>
@@ -183,7 +177,10 @@ export class TagInputComponent implements ControlValueAccessor {
   }
 
   private splitTags(text: string): string[] {
-    return text.split(/[,;\n]/).map((part) => part.trim()).filter((part) => part.length > 0);
+    return text
+      .split(/[,;\n]/)
+      .map((part) => part.trim())
+      .filter((part) => part.length > 0);
   }
 
   protected removeTag(index: number): void {

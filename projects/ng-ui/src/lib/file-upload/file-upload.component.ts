@@ -120,17 +120,6 @@ function isImageType(type: string): boolean {
   return type.startsWith('image/');
 }
 
-function rejectReasonLabel(reason: UploadRejectReason): string {
-  switch (reason) {
-    case 'type':
-      return 'tipo no permitido';
-    case 'size':
-      return 'supera el tamaño máximo';
-    case 'maxFiles':
-      return 'límite de archivos alcanzado';
-  }
-}
-
 @Component({
   selector: 'ui-file-upload',
   standalone: true,
@@ -185,7 +174,7 @@ function rejectReasonLabel(reason: UploadRejectReason): string {
           (itemsChange)="onReorder($event)"
           [itemTemplate]="fileRow"
           [disabled]="disabled() || hasUploading()"
-          handleLabel="Reordenar"
+          [handleLabel]="locale.translate('fileReorder')"
         >
           <ng-template #fileRow let-file>
             <div class="flex flex-1 items-center gap-3">
@@ -216,15 +205,17 @@ function rejectReasonLabel(reason: UploadRejectReason): string {
                       class="inline-flex items-center gap-1 text-xs font-medium text-green-600 dark:text-green-400"
                     >
                       <svg lucideCheck [size]="14" [strokeWidth]="2" />
-                      Listo
+                      {{ locale.translate('fileStatusReady') }}
                     </span>
                   } @else if (file.status === 'error') {
                     <span class="inline-flex items-center gap-1 text-xs font-medium text-red-500">
                       <svg lucideX [size]="14" [strokeWidth]="2" />
-                      {{ file.error || 'Error' }}
+                      {{ file.error || locale.translate('fileStatusError') }}
                     </span>
                   } @else {
-                    <span class="text-xs text-muted">Pendiente</span>
+                    <span class="text-xs text-muted">{{
+                      locale.translate('fileStatusPending')
+                    }}</span>
                   }
                 </div>
               </div>
@@ -393,10 +384,6 @@ export class FileUploadComponent {
         : this.locale.translate('fileRejectedMany', {
             count: rejected.length,
           });
-    this.toastService.error(
-      this.locale.translate('fileRejectedTitle'),
-      summary,
-      6000,
-    );
+    this.toastService.error(this.locale.translate('fileRejectedTitle'), summary, 6000);
   }
 }

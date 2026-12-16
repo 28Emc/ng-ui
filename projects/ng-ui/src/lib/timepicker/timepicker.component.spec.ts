@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, LOCALE_ID, signal } from '@angular/core';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
@@ -49,7 +49,7 @@ describe('TimePickerComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TimePickerHost],
-      providers: [LocaleService],
+      providers: [LocaleService, { provide: LOCALE_ID, useValue: 'es-PE' }],
     }).compileComponents();
     fixture = TestBed.createComponent(TimePickerHost);
     host = fixture.componentInstance;

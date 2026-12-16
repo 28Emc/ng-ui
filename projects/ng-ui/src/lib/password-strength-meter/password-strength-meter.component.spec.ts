@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, LOCALE_ID, signal } from '@angular/core';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
@@ -33,7 +33,10 @@ describe('PasswordStrengthMeterComponent', () => {
   let host: PsmHost;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [PsmHost] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [PsmHost],
+      providers: [{ provide: LOCALE_ID, useValue: 'es-PE' }],
+    }).compileComponents();
     fixture = TestBed.createComponent(PsmHost);
     host = fixture.componentInstance;
     fixture.detectChanges();

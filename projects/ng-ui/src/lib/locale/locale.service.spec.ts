@@ -57,4 +57,12 @@ describe('LocaleService', () => {
     expect(service.translate('today', 'en-US')).toBe('Today');
     expect(service.translate('clear', 'fr-FR')).toBe('Limpiar');
   });
+
+  it('translates command palette labels in Spanish and English', () => {
+    expect(service.translate('commandPaletteTitle', 'es-PE')).toBe('Paleta de comandos');
+    expect(service.translate('commandPalettePlaceholder', 'en-US')).toBe('Type to search...');
+    expect(service.translate('commandPaletteNoResults', 'es-PE')).toBe(
+      'No se encontraron comandos',
+    );
+  });
 });

@@ -1,0 +1,58 @@
+import { Meta, Canvas, Controls, Source } from '@storybook/addon-docs/blocks';
+import * as CommandPaletteStories from './command-palette.stories';
+
+<Meta of={CommandPaletteStories} />
+
+# Paleta de comandos
+
+`ui-command-palette` ofrece búsqueda rápida y filtrado difuso sobre las acciones de una aplicación.
+Incluye una instancia cerca de la raíz, pásale los comandos disponibles y se abrirá con `Ctrl+K` o
+`⌘K`. El atajo no captura esas teclas mientras el foco está en un campo editable fuera de la paleta.
+
+<Canvas of={CommandPaletteStories.Default} />
+<Controls of={CommandPaletteStories.Default} />
+
+## Búsqueda y teclado
+
+La búsqueda ignora mayúsculas y acentos, y considera la etiqueta, descripción, grupo y palabras
+clave. Las coincidencias exactas y contiguas aparecen antes que las difusas. Usa las flechas para
+navegar, `Enter` para seleccionar y `Esc` para cerrar.
+
+<Canvas of={CommandPaletteStories.KeyboardSearch} />
+
+## Uso
+
+La paleta emite el comando seleccionado; la aplicación conserva la responsabilidad de ejecutar la
+acción. `open` se puede controlar con binding bidireccional cuando también hay un disparador visible.
+
+<Source
+  code={`import { UiCommandPaletteCommand } from '@emc-dev/ng-ui';
+
+readonly commands: UiCommandPaletteCommand[] = [
+{
+id: 'create-document',
+label: 'Crear documento',
+description: 'Inicia un documento nuevo',
+group: 'Espacio de trabajo',
+keywords: ['nuevo', 'archivo'],
+shortcut: 'Ctrl+N',
+},
+];
+
+onCommandSelected(command: UiCommandPaletteCommand): void {
+// Ejecutar la acción asociada en la aplicación.
+}`}
+language="ts"
+/>
+
+<Source
+  code={`<ui-command-palette
+  [commands]="commands"
+  [(open)]="paletteOpen"
+  (commandSelected)="onCommandSelected($event)"
+/>`}
+  language="html"
+/>
+
+Los comandos aceptan `id`, `label` y los campos opcionales `description`, `group`, `keywords`,
+`shortcut`, `icon` y `disabled`. Incluye solo una instancia global de la paleta en la aplicación.

@@ -6,18 +6,18 @@ What the library has today, what is missing, and in what order to build it.
 
 - The **code is the source of truth**. Anything here that contradicts `projects/ng-ui/src/public-api.ts` is a bug in this document.
 - A component "exists" only if it is exported from `public-api.ts`. Directories without an export are internal.
-- Last verified against the code: **2026-12-13**.
+- Last verified against the code: **2026-12-16**.
 
 ## 1. Verified current state
 
-`projects/ng-ui/src/lib` holds **56 directories**: 52 component/feature directories plus `a11y/`, `locale/`, `styles/` and `utils/`. `public-api.ts` exposes **88 export statements**, covering roughly 77 components, directives and services.
+`projects/ng-ui/src/lib` holds **57 directories**: 53 component/feature directories plus `a11y/`, `locale/`, `styles/` and `utils/`. `public-api.ts` exposes **89 export statements**, covering roughly 78 components, directives and services.
 
 | Area             | Shipped                                                                                                                                                                 |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Form inputs**  | input, textarea, select, masked-input, combobox, multiselect, taginput, datepicker, timepicker, daterangepicker, otp-input, password-strength-meter                     |
+| **Form inputs**  | input, textarea, select, masked-input, combobox, multiselect, taginput, datepicker, timepicker, daterangepicker, otp-input, password-strength-meter, color-picker       |
 | **Selection**    | checkbox, radio + radio-group, switch, rating, slider + range-slider                                                                                                    |
 | **Form layout**  | field, label, field-error, form-section, `FieldBase`                                                                                                                    |
-| **Navigation**   | breadcrumb, sidebar, tabs, stepper, pagination, tree-view, accordion, link                                                                                              |
+| **Navigation**   | breadcrumb, sidebar, tabs, stepper, pagination, tree-view, accordion, link, command-palette                                                                             |
 | **Overlays**     | modal, confirm-modal, drawer, popover, dropdown (+menu-item, menu-divider), tooltip, context-menu                                                                       |
 | **Feedback**     | toast + ToastService, alert, badge, spinner, skeleton, page-loader, empty-state, progress, skip-link                                                                    |
 | **Data display** | card (+header/body), stat-card, expandable-card, table, infinite-scroll-table, virtual-scroll-list, drag-drop-list, carousel, image, file-upload, avatar + avatar-group |
@@ -37,7 +37,7 @@ The previous version of this file (2026-08-10) was wrong on four points. Recorde
 
 ## 2. What is genuinely missing
 
-`ui-color-picker`, `ui-command-palette`, `ui-segmented-control`, `ui-timeline`, `ui-descriptions`, `ui-data-table`, `ui-navbar`, `ui-bottom-sheet`.
+`ui-segmented-control`, `ui-timeline`, `ui-descriptions`, `ui-data-table`, `ui-navbar`, `ui-bottom-sheet`.
 
 ## 3. Component map
 
@@ -58,14 +58,14 @@ Status: **shipped in 1.4.0**. The table stays as the rationale that justified th
 
 ### Tier 2 — New product capability
 
-| #   | Component                 | Why                                                                                                                                        | Reuses                                          | Size |
-| --- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- | ---- |
-| 7   | `ui-color-picker`         | `utils/color.ts` already exists (with a spec) and is used only by `avatar`. The infrastructure is paid for; HEX/RGB/HSL + alpha + presets. | `utils/color`, CVA, CDK overlay                 | M    |
-| 8   | `ui-sparkline`            | **Deferred by decision.** Not built for now; revisit later.                                                                                | —                                               | —    |
-| 9   | `ui-command-palette` (⌘K) | The most visible differentiator: fuzzy search over actions, keyboard-first.                                                                | CDK overlay, `utils/focus`, `ui-kbd`, `ui-chip` | L    |
-| 10  | `ui-segmented-control`    | Visible exclusive selection. Today consumers are forced into `ui-radio` or `ui-tabs` out of context.                                       | `radio-group` patterns                          | S    |
-| 11  | `ui-timeline`             | Activity, history, audit trails. Nothing in the catalog renders a recursive annotated list except `tree-view`.                             | `ui-badge`, `ui-avatar`, `ui-icon`              | S/M  |
-| 12  | `ui-descriptions`         | Key/value detail panel. Today it is built with `ui-table` (wrong semantics) or loose `div`s.                                               | tokens, `ui-card`                               | S    |
+| #   | Component                 | Why                                                                                                            | Reuses                             | Size |
+| --- | ------------------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ---- |
+| 7   | `ui-color-picker`         | **Shipped in 1.5.0.** HEX/RGB/HSL + alpha + presets, backed by `utils/color`.                                  | `utils/color`, CVA, CDK overlay    | M    |
+| 8   | `ui-sparkline`            | **Deferred by decision.** Not built for now; revisit later.                                                    | —                                  | —    |
+| 9   | `ui-command-palette` (⌘K) | Implemented on `feature/command-palette` in this change: fuzzy search over actions, keyboard-first.            | CDK overlay, `ui-kbd`, `ui-chip`   | L    |
+| 10  | `ui-segmented-control`    | Visible exclusive selection. Today consumers are forced into `ui-radio` or `ui-tabs` out of context.           | `radio-group` patterns             | S    |
+| 11  | `ui-timeline`             | Activity, history, audit trails. Nothing in the catalog renders a recursive annotated list except `tree-view`. | `ui-badge`, `ui-avatar`, `ui-icon` | S/M  |
+| 12  | `ui-descriptions`         | Key/value detail panel. Today it is built with `ui-table` (wrong semantics) or loose `div`s.                   | tokens, `ui-card`                  | S    |
 
 ### Tier 3 — Composition and maturity
 
@@ -78,8 +78,8 @@ Status: **shipped in 1.4.0**. The table stays as the rationale that justified th
 ### Recommended execution order
 
 1. **Tier 1 complete (1-6)** — smallest, highest leverage: they unblock composition and remove existing duplication.
-2. **`ui-color-picker`** — `utils/color` and `avatar` already prove the base.
-3. **`ui-command-palette`** — the flagship addition.
+2. **`ui-color-picker` complete (1.5.0).**
+3. **`ui-command-palette`** — implemented on `feature/command-palette`.
 4. **`ui-data-table`** — most expensive and most valuable; build it once the primitives are solid.
 
 Each component is one ODD work unit: `<name>.component.ts`, `.component.spec.ts`, `.stories.ts`, `.docs.mdx`, export in `public-api.ts`, an a11y host in `a11y/a11y.spec.ts` when interactive, and a changeset. Slices stay around 400 authored lines, and a slice whose risk line names a high-risk item gets its own commit.
@@ -95,7 +95,7 @@ Carried over from the deleted `NG_UI_IMPROVEMENT_PLAN.md`, keeping only items th
 
 ### i18n
 
-- [ ] Only **6** components consume `LocaleService` (`datepicker`, `daterangepicker`, `drawer`, `modal`, `toast`, `skip-link`). Hardcoded strings remain in `timepicker`, `combobox`, `pagination`, `table`, `drag-drop-list`, `carousel`, `multiselect`, `taginput`, `sidebar`, `breadcrumb`.
+- [ ] Only **7** components consume `LocaleService` (`datepicker`, `daterangepicker`, `drawer`, `modal`, `toast`, `skip-link`, `command-palette`). Hardcoded strings remain in `timepicker`, `combobox`, `pagination`, `table`, `drag-drop-list`, `carousel`, `multiselect`, `taginput`, `sidebar`, `breadcrumb`.
 - [ ] Test `UiStringKey` completeness for `es` and `en`.
 
 ### Deterministic IDs

@@ -61,7 +61,15 @@ export type UiStringKey =
   | 'colorPickerLightness'
   | 'colorPickerAlpha'
   | 'colorPickerValue'
-  | 'colorPickerPresets';
+  | 'colorPickerPresets'
+  | 'commandPaletteTitle'
+  | 'commandPaletteSearch'
+  | 'commandPalettePlaceholder'
+  | 'commandPaletteResults'
+  | 'commandPaletteOther'
+  | 'commandPaletteNoResults'
+  | 'commandPaletteNavigate'
+  | 'commandPaletteSelect';
 
 const DEFAULT_LOCALE = 'es-PE';
 const MONDAY_2026 = new Date(2026, 7, 3);
@@ -145,6 +153,14 @@ const UI_STRINGS: Record<string, Partial<Record<UiStringKey, string>>> = {
     colorPickerAlpha: 'Opacidad',
     colorPickerValue: 'Valor de color',
     colorPickerPresets: 'Colores predefinidos',
+    commandPaletteTitle: 'Paleta de comandos',
+    commandPaletteSearch: 'Buscar comandos',
+    commandPalettePlaceholder: 'Escribe para buscar...',
+    commandPaletteResults: 'Resultados de búsqueda',
+    commandPaletteOther: 'Otros comandos',
+    commandPaletteNoResults: 'No se encontraron comandos',
+    commandPaletteNavigate: 'Navegar',
+    commandPaletteSelect: 'Seleccionar',
   },
   en: {
     selectDate: 'Select date',
@@ -207,6 +223,14 @@ const UI_STRINGS: Record<string, Partial<Record<UiStringKey, string>>> = {
     colorPickerAlpha: 'Opacity',
     colorPickerValue: 'Color value',
     colorPickerPresets: 'Preset colors',
+    commandPaletteTitle: 'Command palette',
+    commandPaletteSearch: 'Search commands',
+    commandPalettePlaceholder: 'Type to search...',
+    commandPaletteResults: 'Search results',
+    commandPaletteOther: 'Other commands',
+    commandPaletteNoResults: 'No commands found',
+    commandPaletteNavigate: 'Navigate',
+    commandPaletteSelect: 'Select',
   },
 };
 

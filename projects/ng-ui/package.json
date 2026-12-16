@@ -1,6 +1,6 @@
 {
   "name": "@emc-dev/ng-ui",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "description": "Angular UI component library with CDK, Forms, Overlay, and Router.",
   "license": "MIT",
   "repository": {

@@ -69,7 +69,13 @@ export type UiStringKey =
   | 'commandPaletteOther'
   | 'commandPaletteNoResults'
   | 'commandPaletteNavigate'
-  | 'commandPaletteSelect';
+  | 'commandPaletteSelect'
+  | 'dataTableFilter'
+  | 'dataTableSelectAll'
+  | 'dataTableSelectRow'
+  | 'dataTableLoading'
+  | 'dataTableEmpty'
+  | 'dataTableNoResults';
 
 const DEFAULT_LOCALE = 'es-PE';
 const MONDAY_2026 = new Date(2026, 7, 3);
@@ -161,6 +167,12 @@ const UI_STRINGS: Record<string, Partial<Record<UiStringKey, string>>> = {
     commandPaletteNoResults: 'No se encontraron comandos',
     commandPaletteNavigate: 'Navegar',
     commandPaletteSelect: 'Seleccionar',
+    dataTableFilter: 'Filtrar datos',
+    dataTableSelectAll: 'Seleccionar todas las filas visibles',
+    dataTableSelectRow: 'Seleccionar fila {row}',
+    dataTableLoading: 'Cargando datos',
+    dataTableEmpty: 'No hay datos',
+    dataTableNoResults: 'No hay resultados para el filtro',
   },
   en: {
     selectDate: 'Select date',
@@ -231,6 +243,12 @@ const UI_STRINGS: Record<string, Partial<Record<UiStringKey, string>>> = {
     commandPaletteNoResults: 'No commands found',
     commandPaletteNavigate: 'Navigate',
     commandPaletteSelect: 'Select',
+    dataTableFilter: 'Filter data',
+    dataTableSelectAll: 'Select all visible rows',
+    dataTableSelectRow: 'Select row {row}',
+    dataTableLoading: 'Loading data',
+    dataTableEmpty: 'No data',
+    dataTableNoResults: 'No results for the filter',
   },
 };
 

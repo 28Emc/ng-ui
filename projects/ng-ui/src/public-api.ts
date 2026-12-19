@@ -65,6 +65,7 @@ export * from './lib/accordion/accordion.component';
 export * from './lib/accordion/accordion-item.component';
 export * from './lib/stepper/stepper.component';
 export * from './lib/table/table.component';
+export * from './lib/data-table/data-table.component';
 export * from './lib/rating/rating.component';
 export * from './lib/slider/slider.component';
 export * from './lib/range-slider/range-slider.component';

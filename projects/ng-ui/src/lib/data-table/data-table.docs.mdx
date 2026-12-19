@@ -1,0 +1,28 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as DataTableStories from './data-table.stories';
+
+<Meta of={DataTableStories} />
+
+# Data table
+
+`ui-data-table` proporciona una tabla declarativa con filtrado, ordenamiento, selección, paginación,
+cabecera sticky y estados de carga y vacío.
+
+<Canvas of={DataTableStories.Default} />
+<Controls of={DataTableStories.Default} />
+
+## Uso
+
+```html
+<ui-data-table
+  [columns]="columns"
+  [data]="rows"
+  [pageSize]="10"
+  [selectable]="true"
+  (selectionChange)="onSelectionChange($event)"
+/>
+```
+
+Las columnas aceptan `key`, `label` y las opciones `sortable`, `filterable`, `align` y `render`.
+La selección usa `trackBy` para establecer identidad estable y emite las filas seleccionadas mediante
+`selectionChange`.

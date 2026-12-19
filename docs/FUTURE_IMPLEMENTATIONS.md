@@ -37,7 +37,7 @@ The previous version of this file (2026-08-10) was wrong on four points. Recorde
 
 ## 2. What is genuinely missing
 
-`ui-segmented-control`, `ui-timeline`, `ui-descriptions`, `ui-navbar`, `ui-bottom-sheet`.
+`ui-timeline`, `ui-descriptions`, `ui-navbar`, `ui-bottom-sheet`.
 
 ## 3. Component map
 
@@ -63,7 +63,7 @@ Status: **shipped in 1.4.0**. The table stays as the rationale that justified th
 | 7   | `ui-color-picker`         | **Shipped in 1.5.0.** HEX/RGB/HSL + alpha + presets, backed by `utils/color`.                                  | `utils/color`, CVA, CDK overlay    | M    |
 | 8   | `ui-sparkline`            | **Deferred by decision.** Not built for now; revisit later.                                                    | —                                  | —    |
 | 9   | `ui-command-palette` (⌘K) | Implemented on `feature/command-palette` in this change: fuzzy search over actions, keyboard-first.            | CDK overlay, `ui-kbd`, `ui-chip`   | L    |
-| 10  | `ui-segmented-control`    | Visible exclusive selection. Today consumers are forced into `ui-radio` or `ui-tabs` out of context.           | `radio-group` patterns             | S    |
+| 10  | `ui-segmented-control`    | **Implemented on `feature/segmented-control`.** Declarative exclusive selection for compact option groups.     | `radio` / form-control patterns    | S    |
 | 11  | `ui-timeline`             | Activity, history, audit trails. Nothing in the catalog renders a recursive annotated list except `tree-view`. | `ui-badge`, `ui-avatar`, `ui-icon` | S/M  |
 | 12  | `ui-descriptions`         | Key/value detail panel. Today it is built with `ui-table` (wrong semantics) or loose `div`s.                   | tokens, `ui-card`                  | S    |
 

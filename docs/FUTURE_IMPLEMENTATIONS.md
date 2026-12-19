@@ -10,19 +10,19 @@ What the library has today, what is missing, and in what order to build it.
 
 ## 1. Verified current state
 
-`projects/ng-ui/src/lib` holds **57 directories**: 53 component/feature directories plus `a11y/`, `locale/`, `styles/` and `utils/`. `public-api.ts` exposes **89 export statements**, covering roughly 78 components, directives and services.
+`projects/ng-ui/src/lib` holds **58 directories**: 54 component/feature directories plus `a11y/`, `locale/`, `styles/` and `utils/`. `public-api.ts` exposes **90 export statements**, covering roughly 79 components, directives and services.
 
-| Area             | Shipped                                                                                                                                                                 |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Form inputs**  | input, textarea, select, masked-input, combobox, multiselect, taginput, datepicker, timepicker, daterangepicker, otp-input, password-strength-meter, color-picker       |
-| **Selection**    | checkbox, radio + radio-group, switch, rating, slider + range-slider                                                                                                    |
-| **Form layout**  | field, label, field-error, form-section, `FieldBase`                                                                                                                    |
-| **Navigation**   | breadcrumb, sidebar, tabs, stepper, pagination, tree-view, accordion, link, command-palette                                                                             |
-| **Overlays**     | modal, confirm-modal, drawer, popover, dropdown (+menu-item, menu-divider), tooltip, context-menu                                                                       |
-| **Feedback**     | toast + ToastService, alert, badge, spinner, skeleton, page-loader, empty-state, progress, skip-link                                                                    |
-| **Data display** | card (+header/body), stat-card, expandable-card, table, infinite-scroll-table, virtual-scroll-list, drag-drop-list, carousel, image, file-upload, avatar + avatar-group |
-| **Primitives**   | divider, chip, kbd                                                                                                                                                      |
-| **Utilities**    | screen-reader-only, copy-to-clipboard-button, theme-switcher + ThemeService, LocaleService, `cn`, focus utilities, `ui-icon`                                            |
+| Area             | Shipped                                                                                                                                                                             |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Form inputs**  | input, textarea, select, masked-input, combobox, multiselect, taginput, datepicker, timepicker, daterangepicker, otp-input, password-strength-meter, color-picker                   |
+| **Selection**    | checkbox, radio + radio-group, switch, rating, slider + range-slider                                                                                                                |
+| **Form layout**  | field, label, field-error, form-section, `FieldBase`                                                                                                                                |
+| **Navigation**   | breadcrumb, sidebar, tabs, stepper, pagination, tree-view, accordion, link, command-palette                                                                                         |
+| **Overlays**     | modal, confirm-modal, drawer, popover, dropdown (+menu-item, menu-divider), tooltip, context-menu                                                                                   |
+| **Feedback**     | toast + ToastService, alert, badge, spinner, skeleton, page-loader, empty-state, progress, skip-link                                                                                |
+| **Data display** | card (+header/body), stat-card, expandable-card, table, data-table, infinite-scroll-table, virtual-scroll-list, drag-drop-list, carousel, image, file-upload, avatar + avatar-group |
+| **Primitives**   | divider, chip, kbd                                                                                                                                                                  |
+| **Utilities**    | screen-reader-only, copy-to-clipboard-button, theme-switcher + ThemeService, LocaleService, `cn`, focus utilities, `ui-icon`                                                        |
 
 ### Corrections to the previous roadmap
 
@@ -37,7 +37,7 @@ The previous version of this file (2026-08-10) was wrong on four points. Recorde
 
 ## 2. What is genuinely missing
 
-`ui-segmented-control`, `ui-timeline`, `ui-descriptions`, `ui-data-table`, `ui-navbar`, `ui-bottom-sheet`.
+`ui-segmented-control`, `ui-timeline`, `ui-descriptions`, `ui-navbar`, `ui-bottom-sheet`.
 
 ## 3. Component map
 
@@ -69,18 +69,18 @@ Status: **shipped in 1.4.0**. The table stays as the rationale that justified th
 
 ### Tier 3 — Composition and maturity
 
-| #   | Component                    | Why                                                                                                                                                                     | Size                                                             |
-| --- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| 13  | `ui-data-table`              | The jump from "styled table" to real data grid: sorting, filtering, selection, sticky header, integrated pagination. The single most requested capability by consumers. | L (composes `table` + `pagination` + `empty-state` + `skeleton`) |
-| 14  | `ui-navbar` / `ui-app-shell` | `ui-sidebar` exists but there is no top bar and no page shell, so every consumer hand-builds the frame.                                                                 | M                                                                |
-| 15  | `ui-bottom-sheet`            | Mobile variant of `ui-drawer`.                                                                                                                                          | S                                                                |
+| #   | Component                    | Why                                                                                                                                                                    | Size                                                             |
+| --- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| 13  | `ui-data-table`              | **Implemented on `feature/data-table`.** Sorting, filtering, selection, sticky header, integrated pagination and loading/empty states compose the existing primitives. | L (composes `table` + `pagination` + `empty-state` + `skeleton`) |
+| 14  | `ui-navbar` / `ui-app-shell` | `ui-sidebar` exists but there is no top bar and no page shell, so every consumer hand-builds the frame.                                                                | M                                                                |
+| 15  | `ui-bottom-sheet`            | Mobile variant of `ui-drawer`.                                                                                                                                         | S                                                                |
 
 ### Recommended execution order
 
 1. **Tier 1 complete (1-6)** — smallest, highest leverage: they unblock composition and remove existing duplication.
 2. **`ui-color-picker` complete (1.5.0).**
 3. **`ui-command-palette`** — implemented on `feature/command-palette`.
-4. **`ui-data-table`** — most expensive and most valuable; build it once the primitives are solid.
+4. **`ui-data-table`** — implemented on `feature/data-table`; validate and deliver once the quality suite is green.
 
 Each component is one ODD work unit: `<name>.component.ts`, `.component.spec.ts`, `.stories.ts`, `.docs.mdx`, export in `public-api.ts`, an a11y host in `a11y/a11y.spec.ts` when interactive, and a changeset. Slices stay around 400 authored lines, and a slice whose risk line names a high-risk item gets its own commit.
 

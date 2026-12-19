@@ -55,6 +55,7 @@ import { ChipComponent } from '../chip/chip.component';
 import { KbdComponent } from '../kbd/kbd.component';
 import { LinkComponent } from '../link/link.component';
 import { CommandPaletteComponent } from '../command-palette/command-palette.component';
+import { DataTableComponent } from '../data-table/data-table.component';
 
 interface A11yViolation {
   id: string;
@@ -497,6 +498,22 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
 
   @Component({
     standalone: true,
+    imports: [DataTableComponent],
+    template: `<ui-data-table [columns]="columns" [data]="rows" [selectable]="true" />`,
+  })
+  class DataTableHost {
+    readonly columns = [
+      { key: 'name', label: 'Nombre', sortable: true },
+      { key: 'role', label: 'Rol' },
+    ];
+    readonly rows = [
+      { id: 1, name: 'Ana', role: 'Admin' },
+      { id: 2, name: 'Luis', role: 'Editor' },
+    ];
+  }
+
+  @Component({
+    standalone: true,
     imports: [AlertComponent],
     template: `<ui-alert variant="warning" title="Revisa la información" [dismissible]="true">
       <p>La sesión expira en 5 minutos.</p>
@@ -709,6 +726,10 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
   it('command palette (open) has no violations', async () => {
     createHost(CommandPaletteHost);
     await expectClean(document.body, 'ui-command-palette (open)');
+  });
+
+  it('data table has no violations', async () => {
+    await expectClean(createHost(DataTableHost).nativeElement, 'ui-data-table');
   });
 
   it('alert has no violations', async () => {

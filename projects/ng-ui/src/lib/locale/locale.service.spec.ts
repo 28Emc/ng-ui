@@ -65,4 +65,12 @@ describe('LocaleService', () => {
       'No se encontraron comandos',
     );
   });
+
+  it('translates data table labels in Spanish and English', () => {
+    expect(service.translate('dataTableFilter', 'es-PE')).toBe('Filtrar datos');
+    expect(service.translate('dataTableSelectAll', 'en-US')).toBe('Select all visible rows');
+    expect(service.translate('dataTableNoResults', 'es-PE')).toBe(
+      'No hay resultados para el filtro',
+    );
+  });
 });

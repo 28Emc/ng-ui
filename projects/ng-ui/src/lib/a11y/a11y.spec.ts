@@ -56,6 +56,7 @@ import { KbdComponent } from '../kbd/kbd.component';
 import { LinkComponent } from '../link/link.component';
 import { CommandPaletteComponent } from '../command-palette/command-palette.component';
 import { DataTableComponent } from '../data-table/data-table.component';
+import { SegmentedControlComponent } from '../segmented-control/segmented-control.component';
 
 interface A11yViolation {
   id: string;
@@ -514,6 +515,19 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
 
   @Component({
     standalone: true,
+    imports: [SegmentedControlComponent],
+    template: `<ui-segmented-control [options]="options" [value]="value" ariaLabel="Vista" />`,
+  })
+  class SegmentedControlHost {
+    readonly options = [
+      { value: 'list', label: 'Lista' },
+      { value: 'grid', label: 'Cuadrícula' },
+    ];
+    readonly value = 'list';
+  }
+
+  @Component({
+    standalone: true,
     imports: [AlertComponent],
     template: `<ui-alert variant="warning" title="Revisa la información" [dismissible]="true">
       <p>La sesión expira en 5 minutos.</p>
@@ -730,6 +744,10 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
 
   it('data table has no violations', async () => {
     await expectClean(createHost(DataTableHost).nativeElement, 'ui-data-table');
+  });
+
+  it('segmented control has no violations', async () => {
+    await expectClean(createHost(SegmentedControlHost).nativeElement, 'ui-segmented-control');
   });
 
   it('alert has no violations', async () => {

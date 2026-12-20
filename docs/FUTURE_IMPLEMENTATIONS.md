@@ -37,7 +37,7 @@ The previous version of this file (2026-08-10) was wrong on four points. Recorde
 
 ## 2. What is genuinely missing
 
-`ui-descriptions`, `ui-navbar`, `ui-bottom-sheet`.
+`ui-navbar`, `ui-bottom-sheet`.
 
 ## 3. Component map
 
@@ -65,7 +65,7 @@ Status: **shipped in 1.4.0**. The table stays as the rationale that justified th
 | 9   | `ui-command-palette` (⌘K) | Implemented on `feature/command-palette` in this change: fuzzy search over actions, keyboard-first.        | CDK overlay, `ui-kbd`, `ui-chip`   | L    |
 | 10  | `ui-segmented-control`    | **Implemented on `feature/segmented-control`.** Declarative exclusive selection for compact option groups. | `radio` / form-control patterns    | S    |
 | 11  | `ui-timeline`             | **Implemented on `feature/timeline`.** Declarative vertical/horizontal activity histories.                 | `ui-badge`, `ui-avatar`, `ui-icon` | S/M  |
-| 12  | `ui-descriptions`         | Key/value detail panel. Today it is built with `ui-table` (wrong semantics) or loose `div`s.               | tokens, `ui-card`                  | S    |
+| 12  | `ui-descriptions`         | **Implemented on `feature/descriptions`.** Declarative semantic key/value record details.                  | tokens, `ui-card`                  | S    |
 
 ### Tier 3 — Composition and maturity
 

@@ -1,0 +1,19 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as Stories from './descriptions.stories';
+
+<Meta of={Stories} />
+
+# Descriptions
+
+`ui-descriptions` muestra pares clave/valor con estructura semántica para detalles de registros.
+
+<Canvas of={Stories.Default} />
+<Controls of={Stories.Default} />
+
+## Uso
+
+```html
+<ui-descriptions [items]="items" title="Pedido" [columns]="2" />
+```
+
+Cada entrada acepta `label`, `value`, `description`, `span` y `render`.

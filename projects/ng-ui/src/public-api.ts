@@ -66,6 +66,7 @@ export * from './lib/accordion/accordion-item.component';
 export * from './lib/stepper/stepper.component';
 export * from './lib/table/table.component';
 export * from './lib/data-table/data-table.component';
+export * from './lib/descriptions/descriptions.component';
 export * from './lib/timeline/timeline.component';
 export * from './lib/segmented-control/segmented-control.component';
 export * from './lib/rating/rating.component';

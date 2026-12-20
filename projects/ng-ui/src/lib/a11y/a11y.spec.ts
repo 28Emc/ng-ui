@@ -58,6 +58,7 @@ import { CommandPaletteComponent } from '../command-palette/command-palette.comp
 import { DataTableComponent } from '../data-table/data-table.component';
 import { SegmentedControlComponent } from '../segmented-control/segmented-control.component';
 import { TimelineComponent } from '../timeline/timeline.component';
+import { DescriptionsComponent } from '../descriptions/descriptions.component';
 
 interface A11yViolation {
   id: string;
@@ -541,6 +542,18 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
 
   @Component({
     standalone: true,
+    imports: [DescriptionsComponent],
+    template: `<ui-descriptions [items]="items" title="Pedido" ariaLabel="Detalles del pedido" />`,
+  })
+  class DescriptionsHost {
+    readonly items = [
+      { label: 'Estado', value: 'En tránsito' },
+      { label: 'Cliente', value: 'Ana Torres' },
+    ];
+  }
+
+  @Component({
+    standalone: true,
     imports: [AlertComponent],
     template: `<ui-alert variant="warning" title="Revisa la información" [dismissible]="true">
       <p>La sesión expira en 5 minutos.</p>
@@ -765,6 +778,10 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
 
   it('timeline has no violations', async () => {
     await expectClean(createHost(TimelineHost).nativeElement, 'ui-timeline');
+  });
+
+  it('descriptions has no violations', async () => {
+    await expectClean(createHost(DescriptionsHost).nativeElement, 'ui-descriptions');
   });
 
   it('alert has no violations', async () => {

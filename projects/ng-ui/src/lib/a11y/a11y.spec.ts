@@ -57,6 +57,7 @@ import { LinkComponent } from '../link/link.component';
 import { CommandPaletteComponent } from '../command-palette/command-palette.component';
 import { DataTableComponent } from '../data-table/data-table.component';
 import { SegmentedControlComponent } from '../segmented-control/segmented-control.component';
+import { TimelineComponent } from '../timeline/timeline.component';
 
 interface A11yViolation {
   id: string;
@@ -528,6 +529,18 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
 
   @Component({
     standalone: true,
+    imports: [TimelineComponent],
+    template: `<ui-timeline [items]="items" ariaLabel="Actividad" />`,
+  })
+  class TimelineHost {
+    readonly items = [
+      { id: 1, title: 'Pedido creado', time: '09:10', status: 'success' as const },
+      { id: 2, title: 'Enviado', time: '10:30', status: 'brand' as const },
+    ];
+  }
+
+  @Component({
+    standalone: true,
     imports: [AlertComponent],
     template: `<ui-alert variant="warning" title="Revisa la información" [dismissible]="true">
       <p>La sesión expira en 5 minutos.</p>
@@ -748,6 +761,10 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
 
   it('segmented control has no violations', async () => {
     await expectClean(createHost(SegmentedControlHost).nativeElement, 'ui-segmented-control');
+  });
+
+  it('timeline has no violations', async () => {
+    await expectClean(createHost(TimelineHost).nativeElement, 'ui-timeline');
   });
 
   it('alert has no violations', async () => {

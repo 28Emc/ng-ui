@@ -59,6 +59,8 @@ import { DataTableComponent } from '../data-table/data-table.component';
 import { SegmentedControlComponent } from '../segmented-control/segmented-control.component';
 import { TimelineComponent } from '../timeline/timeline.component';
 import { DescriptionsComponent } from '../descriptions/descriptions.component';
+import { NavbarComponent } from '../navbar/navbar.component';
+import { AppShellComponent } from '../app-shell/app-shell.component';
 
 interface A11yViolation {
   id: string;
@@ -554,6 +556,22 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
 
   @Component({
     standalone: true,
+    imports: [NavbarComponent, AppShellComponent],
+    template: `
+      <ui-app-shell>
+        <ui-navbar appNavbar title="Administración">
+          <button navbarStart type="button">Inicio</button>
+          <button navbarEnd type="button">Perfil</button>
+        </ui-navbar>
+        <nav appSidebar aria-label="Secciones"><a href="#main">Panel</a></nav>
+        <p id="main">Contenido principal</p>
+      </ui-app-shell>
+    `,
+  })
+  class NavbarAppShellHost {}
+
+  @Component({
+    standalone: true,
     imports: [AlertComponent],
     template: `<ui-alert variant="warning" title="Revisa la información" [dismissible]="true">
       <p>La sesión expira en 5 minutos.</p>
@@ -782,6 +800,10 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
 
   it('descriptions has no violations', async () => {
     await expectClean(createHost(DescriptionsHost).nativeElement, 'ui-descriptions');
+  });
+
+  it('navbar and app shell have no violations', async () => {
+    await expectClean(createHost(NavbarAppShellHost).nativeElement, 'ui-navbar / ui-app-shell');
   });
 
   it('alert has no violations', async () => {

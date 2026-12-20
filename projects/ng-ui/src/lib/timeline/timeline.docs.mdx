@@ -1,0 +1,20 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as TimelineStories from './timeline.stories';
+
+<Meta of={TimelineStories} />
+
+# Timeline
+
+`ui-timeline` presenta eventos o actividades en orden vertical u horizontal.
+
+<Canvas of={TimelineStories.Vertical} />
+<Controls of={TimelineStories.Vertical} />
+
+## Uso
+
+```html
+<ui-timeline [items]="items" ariaLabel="Actividad" />
+```
+
+Cada elemento acepta `id`, `title`, `description`, `time`, `status`, `icon`, `avatarName` y
+`avatarColor`. `layout` puede ser `vertical` o `horizontal`.

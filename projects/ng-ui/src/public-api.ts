@@ -101,3 +101,5 @@ export * from './lib/context-menu/context-menu.component';
 export * from './lib/icon/ui-icon.component';
 export * from './lib/navbar/navbar.component';
 export * from './lib/app-shell/app-shell.component';
+export * from './lib/bottom-sheet/bottom-sheet.component';
+export * from './lib/bottom-sheet/bottom-sheet-footer.directive';

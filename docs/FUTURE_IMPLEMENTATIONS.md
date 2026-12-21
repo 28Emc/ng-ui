@@ -37,7 +37,7 @@ The previous version of this file (2026-08-10) was wrong on four points. Recorde
 
 ## 2. What is genuinely missing
 
-`ui-bottom-sheet`.
+—
 
 ## 3. Component map
 
@@ -73,7 +73,7 @@ Status: **shipped in 1.4.0**. The table stays as the rationale that justified th
 | --- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | 13  | `ui-data-table`              | **Implemented on `feature/data-table`.** Sorting, filtering, selection, sticky header, integrated pagination and loading/empty states compose the existing primitives. | L (composes `table` + `pagination` + `empty-state` + `skeleton`) |
 | 14  | `ui-navbar` / `ui-app-shell` | **Implemented on `feature/navbar-app-shell`.** Separate top bar and projected application layout primitives.                                                           | M                                                                |
-| 15  | `ui-bottom-sheet`            | Mobile variant of `ui-drawer`.                                                                                                                                         | S                                                                |
+| 15  | `ui-bottom-sheet`            | **Implemented on `feature/bottom-sheet`.** Mobile variant of `ui-drawer` with bottom overlay behavior.                                                                 | S                                                                |
 
 ### Recommended execution order
 

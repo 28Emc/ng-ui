@@ -1,0 +1,18 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as Stories from './bottom-sheet.stories';
+
+<Meta of={Stories} />
+
+# Bottom sheet
+
+`ui-bottom-sheet` presents modal mobile-oriented content anchored to the bottom of the viewport.
+
+<Canvas of={Stories.Default} />
+
+```html
+<ui-bottom-sheet [(open)]="open" title="Opciones" [size]="'default'">
+  <p>Contenido</p>
+</ui-bottom-sheet>
+```
+
+It closes via the close button, backdrop, or Escape. Swipe-to-dismiss and drag resizing are not included in v1.

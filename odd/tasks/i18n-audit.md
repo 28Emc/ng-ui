@@ -35,4 +35,5 @@ Branch: `chore/i18n-audit` (from `develop` @ `e8fd320`). Documentation and ODD w
 - Focused locale/carousel/sidebar run: 57 passed.
 - Full suite: 979 passed / 7 skipped.
 - `pnpm lint`, `pnpm format:check`, and `pnpm build` pass.
+- Storybook: 282/282 pass locally.
 - Generated `styles.css` is stable.

@@ -31,7 +31,23 @@ const meta: Meta<CarouselComponent> = {
   },
   component: CarouselComponent,
   decorators: [moduleMetadata({ imports: [CarouselDemoComponent] })],
-  render: () => ({ template: `<carousel-demo />` }),
+  render: () => ({
+    template: `
+      <ui-carousel
+        label="Carrusel de contenido"
+        prevLabel="Diapositiva anterior"
+        nextLabel="Diapositiva siguiente"
+        dotLabel="Ir a la diapositiva"
+      >
+        <div class="flex h-64 items-center justify-center rounded-2xl bg-surface-2 text-fg">
+          <span class="text-4xl font-semibold">1</span>
+        </div>
+        <div class="flex h-64 items-center justify-center rounded-2xl bg-surface-2 text-fg">
+          <span class="text-4xl font-semibold">2</span>
+        </div>
+      </ui-carousel>
+    `,
+  }),
 };
 
 export default meta;

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { LocaleService } from './locale.service';
+import { LocaleService, UI_STRINGS } from './locale.service';
 
 describe('LocaleService', () => {
   let service: LocaleService;
@@ -72,5 +72,15 @@ describe('LocaleService', () => {
     expect(service.translate('dataTableNoResults', 'es-PE')).toBe(
       'No hay resultados para el filtro',
     );
+  });
+
+  it('has complete and matching Spanish and English UI string keys', () => {
+    const spanishKeys = Object.keys(UI_STRINGS['es']).sort();
+    const englishKeys = Object.keys(UI_STRINGS['en']).sort();
+    expect(englishKeys).toEqual(spanishKeys);
+    for (const key of spanishKeys as Array<keyof (typeof UI_STRINGS)['es']>) {
+      expect(UI_STRINGS['es'][key]).toBeTruthy();
+      expect(UI_STRINGS['en'][key]).toBeTruthy();
+    }
   });
 });

@@ -99,7 +99,8 @@ Carried over from the deleted `NG_UI_IMPROVEMENT_PLAN.md`, keeping only items th
 ### i18n
 
 - [ ] Complete an audited inventory of components that consume `LocaleService` and components that still contain user-facing hardcoded text. This is broader than the previously recorded 7-component count.
-- [ ] Test `UiStringKey` completeness for `es` and `en`.
+- [x] Locale string completeness is covered for `es` and `en` by `locale.service.spec.ts`.
+- [x] Carousel defaults and sidebar collapse/expand labels use localized strings.
 
 ### Deterministic IDs
 

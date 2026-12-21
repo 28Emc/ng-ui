@@ -1,4 +1,4 @@
-import { Component, input, signal } from '@angular/core';
+import { Component, LOCALE_ID, input, signal } from '@angular/core';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterLink, provideRouter } from '@angular/router';
@@ -60,7 +60,10 @@ describe('SidebarComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SidebarHost],
-      providers: [provideRouter([{ path: '**', component: DummyPage }])],
+      providers: [
+        { provide: LOCALE_ID, useValue: 'es-PE' },
+        provideRouter([{ path: '**', component: DummyPage }]),
+      ],
     }).compileComponents();
     fixture = TestBed.createComponent(SidebarHost);
     host = fixture.componentInstance;

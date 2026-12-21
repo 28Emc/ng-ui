@@ -5,6 +5,7 @@ import {
   ElementRef,
   booleanAttribute,
   effect,
+  inject,
   input,
   model,
   signal,
@@ -12,6 +13,7 @@ import {
 } from '@angular/core';
 import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
 import { ScreenReaderOnlyComponent } from '../screen-reader-only/screen-reader-only.component';
+import { LocaleService } from '../locale/locale.service';
 import { cn } from '../utils/cn';
 
 const SWIPE_THRESHOLD = 50;
@@ -32,8 +34,8 @@ const SWIPE_THRESHOLD = 50;
     <div
       class="relative"
       role="region"
-      aria-roledescription="carrusel"
-      [attr.aria-label]="label()"
+      [attr.aria-roledescription]="locale.translate('carouselLabel')"
+      [attr.aria-label]="label() || locale.translate('carouselLabel')"
       (mouseenter)="onMouseEnter()"
       (mouseleave)="onMouseLeave()"
     >
@@ -57,7 +59,7 @@ const SWIPE_THRESHOLD = 50;
           type="button"
           data-prev
           [disabled]="prevDisabled()"
-          [attr.aria-label]="prevLabel()"
+          [attr.aria-label]="prevLabel() || locale.translate('carouselPrevious')"
           (click)="prev()"
           class="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-surface/80 text-fg shadow-pop backdrop-blur transition-colors hover:bg-surface focus-visible:ring-2 focus-visible:ring-brand-500/50 disabled:pointer-events-none disabled:opacity-40"
         >
@@ -67,7 +69,7 @@ const SWIPE_THRESHOLD = 50;
           type="button"
           data-next
           [disabled]="nextDisabled()"
-          [attr.aria-label]="nextLabel()"
+          [attr.aria-label]="nextLabel() || locale.translate('carouselNext')"
           (click)="next()"
           class="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-surface/80 text-fg shadow-pop backdrop-blur transition-colors hover:bg-surface focus-visible:ring-2 focus-visible:ring-brand-500/50 disabled:pointer-events-none disabled:opacity-40"
         >
@@ -81,7 +83,11 @@ const SWIPE_THRESHOLD = 50;
             <button
               type="button"
               data-dot
-              [attr.aria-label]="dotLabel() + ' ' + (dot + 1) + ' de ' + totalSlides()"
+              [attr.aria-label]="
+                (dotLabel() || locale.translate('carouselGoTo')) +
+                ' ' +
+                locale.translate('carouselPosition', { position: dot + 1, total: totalSlides() })
+              "
               [attr.aria-current]="dot === index() ? 'true' : null"
               (click)="goTo(dot)"
               [class]="dotClasses(dot)"
@@ -91,12 +97,15 @@ const SWIPE_THRESHOLD = 50;
       }
 
       <ui-screen-reader-only>
-        <span aria-live="polite">{{ index() + 1 }} de {{ totalSlides() }}</span>
+        <span aria-live="polite">{{
+          locale.translate('carouselPosition', { position: index() + 1, total: totalSlides() })
+        }}</span>
       </ui-screen-reader-only>
     </div>
   `,
 })
 export class CarouselComponent implements AfterContentChecked {
+  protected readonly locale = inject(LocaleService);
   private readonly track = viewChild.required<ElementRef<HTMLElement>>('track');
 
   readonly index = model(0);
@@ -107,10 +116,10 @@ export class CarouselComponent implements AfterContentChecked {
   readonly showArrows = input(true, { transform: booleanAttribute });
   readonly showDots = input(true, { transform: booleanAttribute });
   readonly swipeable = input(true, { transform: booleanAttribute });
-  readonly label = input('Carrusel de contenido');
-  readonly prevLabel = input('Diapositiva anterior');
-  readonly nextLabel = input('Diapositiva siguiente');
-  readonly dotLabel = input('Ir a la diapositiva');
+  readonly label = input('');
+  readonly prevLabel = input('');
+  readonly nextLabel = input('');
+  readonly dotLabel = input('');
 
   protected readonly slideCount = signal(0);
   protected readonly totalSlides = this.slideCount;

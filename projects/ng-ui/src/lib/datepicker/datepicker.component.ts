@@ -316,7 +316,7 @@ export class DatePickerComponent implements ControlValueAccessor {
         : this.isToday(cell)
           ? 'font-semibold text-brand-700 dark:text-brand-400 hover:bg-brand-500/10'
           : 'text-fg hover:bg-surface-2',
-      !selected && !this.isCurrentMonth(cell) ? 'text-muted/60' : '',
+      !selected && !this.isCurrentMonth(cell) ? 'text-muted' : '',
       this.isDisabled(cell) ? 'cursor-not-allowed opacity-40' : 'cursor-pointer',
     );
   }

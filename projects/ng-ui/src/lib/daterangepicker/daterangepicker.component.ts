@@ -577,7 +577,7 @@ export class DateRangePickerComponent implements ControlValueAccessor {
           : this.isToday(cell)
             ? 'font-semibold text-brand-700 dark:text-brand-400 hover:bg-brand-500/10'
             : 'text-fg hover:bg-surface-2',
-      !isStart && !isEnd && !this.isCurrentMonth(cell, view) ? 'text-muted/60' : '',
+      !isStart && !isEnd && !this.isCurrentMonth(cell, view) ? 'text-muted' : '',
       this.isDisabled(cell) ? 'cursor-not-allowed opacity-40' : 'cursor-pointer',
     );
   }

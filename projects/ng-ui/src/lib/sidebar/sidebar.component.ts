@@ -19,6 +19,7 @@ import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import { filter } from 'rxjs';
 import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
+import { LocaleService } from '../locale/locale.service';
 import { cn } from '../utils/cn';
 import type { UiSidebarItem } from './sidebar-item';
 
@@ -47,7 +48,9 @@ type FocusDirection = 'down' | 'up' | 'home' | 'end';
         <div class="border-t border-default p-2">
           <button
             type="button"
-            [attr.aria-label]="collapsed() ? 'Expandir barra lateral' : 'Colapsar barra lateral'"
+            [attr.aria-label]="
+              collapsed() ? locale.translate('sidebarExpand') : locale.translate('sidebarCollapse')
+            "
             [class]="collapseButtonClasses()"
             (click)="toggleCollapsed()"
           >
@@ -203,6 +206,7 @@ type FocusDirection = 'down' | 'up' | 'home' | 'end';
   `,
 })
 export class SidebarComponent {
+  protected readonly locale = inject(LocaleService);
   readonly items = input<UiSidebarItem[]>([]);
   readonly ariaLabel = input('Navegación principal');
   readonly collapsible = input(true, { transform: booleanAttribute });

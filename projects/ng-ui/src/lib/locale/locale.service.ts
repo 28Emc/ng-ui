@@ -75,7 +75,14 @@ export type UiStringKey =
   | 'dataTableSelectRow'
   | 'dataTableLoading'
   | 'dataTableEmpty'
-  | 'dataTableNoResults';
+  | 'dataTableNoResults'
+  | 'carouselLabel'
+  | 'carouselPrevious'
+  | 'carouselNext'
+  | 'carouselGoTo'
+  | 'carouselPosition'
+  | 'sidebarExpand'
+  | 'sidebarCollapse';
 
 const DEFAULT_LOCALE = 'es-PE';
 const MONDAY_2026 = new Date(2026, 7, 3);
@@ -97,7 +104,7 @@ const FALLBACK_MONTH_NAMES = [
 
 const FALLBACK_WEEKDAY_LABELS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
-const UI_STRINGS: Record<string, Partial<Record<UiStringKey, string>>> = {
+export const UI_STRINGS: Record<string, Record<UiStringKey, string>> = {
   es: {
     selectDate: 'Seleccionar fecha',
     prevMonth: 'Mes anterior',
@@ -173,6 +180,13 @@ const UI_STRINGS: Record<string, Partial<Record<UiStringKey, string>>> = {
     dataTableLoading: 'Cargando datos',
     dataTableEmpty: 'No hay datos',
     dataTableNoResults: 'No hay resultados para el filtro',
+    carouselLabel: 'Carrusel de contenido',
+    carouselPrevious: 'Diapositiva anterior',
+    carouselNext: 'Diapositiva siguiente',
+    carouselGoTo: 'Ir a la diapositiva',
+    carouselPosition: '{position} de {total}',
+    sidebarExpand: 'Expandir barra lateral',
+    sidebarCollapse: 'Colapsar barra lateral',
   },
   en: {
     selectDate: 'Select date',
@@ -249,6 +263,13 @@ const UI_STRINGS: Record<string, Partial<Record<UiStringKey, string>>> = {
     dataTableLoading: 'Loading data',
     dataTableEmpty: 'No data',
     dataTableNoResults: 'No results for the filter',
+    carouselLabel: 'Content carousel',
+    carouselPrevious: 'Previous slide',
+    carouselNext: 'Next slide',
+    carouselGoTo: 'Go to slide',
+    carouselPosition: '{position} of {total}',
+    sidebarExpand: 'Expand sidebar',
+    sidebarCollapse: 'Collapse sidebar',
   },
 };
 

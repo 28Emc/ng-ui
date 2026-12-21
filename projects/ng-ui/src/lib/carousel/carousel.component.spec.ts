@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, LOCALE_ID, signal } from '@angular/core';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { CarouselComponent } from './carousel.component';
@@ -49,7 +49,10 @@ describe('CarouselComponent', () => {
   let component: CarouselComponent;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [CarouselHost] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [CarouselHost],
+      providers: [{ provide: LOCALE_ID, useValue: 'es-PE' }],
+    }).compileComponents();
     fixture = TestBed.createComponent(CarouselHost);
     host = fixture.componentInstance;
     fixture.detectChanges();

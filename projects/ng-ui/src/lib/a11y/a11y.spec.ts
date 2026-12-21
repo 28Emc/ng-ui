@@ -61,6 +61,7 @@ import { TimelineComponent } from '../timeline/timeline.component';
 import { DescriptionsComponent } from '../descriptions/descriptions.component';
 import { NavbarComponent } from '../navbar/navbar.component';
 import { AppShellComponent } from '../app-shell/app-shell.component';
+import { BottomSheetComponent } from '../bottom-sheet/bottom-sheet.component';
 
 interface A11yViolation {
   id: string;
@@ -572,6 +573,15 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
 
   @Component({
     standalone: true,
+    imports: [BottomSheetComponent],
+    template: `<ui-bottom-sheet [open]="true" title="Opciones">
+      <p>Contenido del sheet</p>
+    </ui-bottom-sheet>`,
+  })
+  class BottomSheetHost {}
+
+  @Component({
+    standalone: true,
     imports: [AlertComponent],
     template: `<ui-alert variant="warning" title="Revisa la información" [dismissible]="true">
       <p>La sesión expira en 5 minutos.</p>
@@ -804,6 +814,11 @@ describe('ng-ui a11y (axe-core, WCAG A/AA)', () => {
 
   it('navbar and app shell have no violations', async () => {
     await expectClean(createHost(NavbarAppShellHost).nativeElement, 'ui-navbar / ui-app-shell');
+  });
+
+  it('bottom sheet has no violations', async () => {
+    createHost(BottomSheetHost);
+    await expectClean(document.body, 'ui-bottom-sheet');
   });
 
   it('alert has no violations', async () => {

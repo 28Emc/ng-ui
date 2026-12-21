@@ -6,23 +6,24 @@ What the library has today, what is missing, and in what order to build it.
 
 - The **code is the source of truth**. Anything here that contradicts `projects/ng-ui/src/public-api.ts` is a bug in this document.
 - A component "exists" only if it is exported from `public-api.ts`. Directories without an export are internal.
-- Last verified against the code: **2026-12-16**.
+- Last verified against the code: **2026-12-21**.
 
 ## 1. Verified current state
 
-`projects/ng-ui/src/lib` holds **58 directories**: 54 component/feature directories plus `a11y/`, `locale/`, `styles/` and `utils/`. `public-api.ts` exposes **90 export statements**, covering roughly 79 components, directives and services.
+`projects/ng-ui/src/lib` holds **65 directories**. `public-api.ts` contains **99 export statements**.
 
-| Area             | Shipped                                                                                                                                                                             |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Form inputs**  | input, textarea, select, masked-input, combobox, multiselect, taginput, datepicker, timepicker, daterangepicker, otp-input, password-strength-meter, color-picker                   |
-| **Selection**    | checkbox, radio + radio-group, switch, rating, slider + range-slider                                                                                                                |
-| **Form layout**  | field, label, field-error, form-section, `FieldBase`                                                                                                                                |
-| **Navigation**   | breadcrumb, sidebar, tabs, stepper, pagination, tree-view, accordion, link, command-palette                                                                                         |
-| **Overlays**     | modal, confirm-modal, drawer, popover, dropdown (+menu-item, menu-divider), tooltip, context-menu                                                                                   |
-| **Feedback**     | toast + ToastService, alert, badge, spinner, skeleton, page-loader, empty-state, progress, skip-link                                                                                |
-| **Data display** | card (+header/body), stat-card, expandable-card, table, data-table, infinite-scroll-table, virtual-scroll-list, drag-drop-list, carousel, image, file-upload, avatar + avatar-group |
-| **Primitives**   | divider, chip, kbd                                                                                                                                                                  |
-| **Utilities**    | screen-reader-only, copy-to-clipboard-button, theme-switcher + ThemeService, LocaleService, `cn`, focus utilities, `ui-icon`                                                        |
+| Area                  | Shipped                                                                                                                                                                                                     |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Form inputs**       | input, textarea, select, masked-input, combobox, multiselect, taginput, datepicker, timepicker, daterangepicker, otp-input, password-strength-meter, color-picker                                           |
+| **Selection**         | checkbox, radio + radio-group, switch, rating, slider + range-slider                                                                                                                                        |
+| **Form layout**       | field, label, field-error, form-section, `FieldBase`                                                                                                                                                        |
+| **Navigation**        | breadcrumb, sidebar, tabs, stepper, pagination, tree-view, accordion, link, command-palette, segmented-control                                                                                              |
+| **Overlays**          | modal, confirm-modal, drawer, bottom-sheet, popover, dropdown (+menu-item, menu-divider), tooltip, context-menu                                                                                             |
+| **Feedback**          | toast + ToastService, alert, badge, spinner, skeleton, page-loader, empty-state, progress, skip-link                                                                                                        |
+| **Data display**      | card (+header/body), stat-card, expandable-card, table, data-table, descriptions, timeline, infinite-scroll-table, virtual-scroll-list, drag-drop-list, carousel, image, file-upload, avatar + avatar-group |
+| **Application shell** | navbar, app-shell                                                                                                                                                                                           |
+| **Primitives**        | divider, chip, kbd                                                                                                                                                                                          |
+| **Utilities**         | screen-reader-only, copy-to-clipboard-button, theme-switcher + ThemeService, LocaleService, `cn`, focus utilities, `ui-icon`                                                                                |
 
 ### Corrections to the previous roadmap
 
@@ -37,7 +38,7 @@ The previous version of this file (2026-08-10) was wrong on four points. Recorde
 
 ## 2. What is genuinely missing
 
-—
+No component from the prioritized roadmap remains missing; it is fully implemented in the catalog below.
 
 ## 3. Component map
 
@@ -77,10 +78,12 @@ Status: **shipped in 1.4.0**. The table stays as the rationale that justified th
 
 ### Recommended execution order
 
-1. **Tier 1 complete (1-6)** — smallest, highest leverage: they unblock composition and remove existing duplication.
-2. **`ui-color-picker` complete (1.5.0).**
-3. **`ui-command-palette`** — implemented on `feature/command-palette`.
-4. **`ui-data-table`** — implemented on `feature/data-table`; validate and deliver once the quality suite is green.
+The original roadmap is complete. Future work should be selected from the open backlog below rather than by adding catalog components automatically.
+
+1. Backlog and documentation sync (this work).
+2. i18n hardcoded-string audit and `UiStringKey` completeness.
+3. Keyboard/focus and Storybook accessibility coverage.
+4. API robustness and accessibility/contrast follow-ups.
 
 Each component is one ODD work unit: `<name>.component.ts`, `.component.spec.ts`, `.stories.ts`, `.docs.mdx`, export in `public-api.ts`, an a11y host in `a11y/a11y.spec.ts` when interactive, and a changeset. Slices stay around 400 authored lines, and a slice whose risk line names a high-risk item gets its own commit.
 
@@ -95,12 +98,13 @@ Carried over from the deleted `NG_UI_IMPROVEMENT_PLAN.md`, keeping only items th
 
 ### i18n
 
-- [ ] Only **7** components consume `LocaleService` (`datepicker`, `daterangepicker`, `drawer`, `modal`, `toast`, `skip-link`, `command-palette`). Hardcoded strings remain in `timepicker`, `combobox`, `pagination`, `table`, `drag-drop-list`, `carousel`, `multiselect`, `taginput`, `sidebar`, `breadcrumb`.
+- [ ] Complete an audited inventory of components that consume `LocaleService` and components that still contain user-facing hardcoded text. This is broader than the previously recorded 7-component count.
 - [ ] Test `UiStringKey` completeness for `es` and `en`.
 
 ### Deterministic IDs
 
-- [ ] Add a `uid()` utility (counter + prefix) and replace the **8** `Math.random().toString(36)` calls in `accordion-item`, `expandable-card` (×2), `file-upload`, `form-section`, `radio-group`, `tab`, `toast.service`. `combobox` already uses a counter — unify on it.
+- [x] `uid()` exists in `utils/uid.ts` and is used across overlay, accordion, expandable-card, form-section, radio-group, tab and toast paths.
+- [ ] Verify remaining generated-ID call sites and remove any search for `Math.random().toString(36)` in source; no such call is currently present.
 
 ### API robustness
 
